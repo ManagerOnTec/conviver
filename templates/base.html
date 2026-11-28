@@ -54,6 +54,22 @@
         width: 100%;
       }
 
+      /* PADRONIZAÇÃO DE LARGURA DO MENUL: TODO clicável (novo, voltar,
+         listar, função, filtro...) ocupa 100% da coluna e o TEXTO quebra
+         PARA BAIXO (nunca para a lateral), para não estourar a div. */
+      #left-menu a.list-group-item,
+      #left-menu button,
+      #left-menu .topo-recolher-cabecalho,
+      #left-menu form .btn {
+        width: 100% !important;
+        max-width: 100% !important;
+        white-space: normal !important;      /* quebra para baixo */
+        overflow-wrap: break-word;          /* palavras longas quebram */
+        word-break: break-word;
+        text-align: left;
+        box-sizing: border-box;
+      }
+
       #func-menu {
         height: 58px;
         width: var(--sidebar-width);
@@ -1241,6 +1257,26 @@
         box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
         transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
         font-size: 0.9rem;
+      }
+
+      /* Padroniza LARGURA dos clicaveis do menul: ocupam a coluna inteira
+         e quebram para BAIXO (nunca para a lateral), nao excedendo a div. */
+      #left-menu a.list-group-item-action,
+      #left-menu .list-group-item-action,
+      #left-menu button.btn,
+      #left-menu button.btn-group-toggle {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-wrap: break-word;
+        word-break: break-word;
+        white-space: normal;
+        text-align: left;
+      }
+
+      #left-menu .list-group-item-action i,
+      #left-menu button.btn i {
+        flex-shrink: 0;
       }
 
       #left-menu a.list-group-item-action i {

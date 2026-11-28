@@ -70,6 +70,10 @@ class AtendimentoCreateForm(FilterByStatusMixin, forms.ModelForm):
             .values_list('pessoa_id', flat=True)) if est_id else \
             Pessoa.objects.filter(status='A',
                                   classificacao_pessoa='paciente')
+        # Pessoa que ENTREGA documentos: somente do tipo RESPONSAVEL.
+        self.fields['pessoa_docentrega'].queryset = \
+            Pessoa.objects.filter(status='A',
+                                  classificacao_pessoa='responsavel')
 
     def clean(self):
         cleaned_data = super().clean()
@@ -147,7 +151,10 @@ class AtendimentoUpdateForm(FilterByStatusMixin, forms.ModelForm):
             label='CID - Diagnósticos dos encaminhamentos',
             widget=Select2MultipleWidget(attrs={'data-width': '100%'})
         )
-        # Ajustar o queryset dos outros campos, se necessário
+        # Pessoa que ENTREGA documentos: somente do tipo RESPONSAVEL.
+        self.fields['pessoa_docentrega'].queryset = \
+            Pessoa.objects.filter(status='A',
+                                  classificacao_pessoa='responsavel')
 
 
 class PessoaForm(FilterByStatusMixin, forms.ModelForm):

@@ -1,0 +1,360 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulos %}{{title}}|{% endblock %}
+
+{% block menul %}
+<div class="form-group text-left m-3 mt-2">
+    <a href="" class="mt-2 list-group-item list-group-item-action bg-primary text-white rounded">
+        <i class="fas fa-bed me-2"></i>Mapa Visual de Leitos
+    </a>
+    <a href="{% url 'gl_leito_mapa' %}" title="Abrir o mapa em tabela"
+       class="mt-2 list-group-item list-group-item-action custom-link rounded">
+        <i class="fas fa-table me-2"></i>Mapa em Tabela
+    </a>
+    <a title="Clique aqui para fechar" href="{% url 'gl_leito_mapa' %}"
+       class="mt-2 list-group-item list-group-item-action voltar-link rounded">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+{% endblock %}
+
+{% block cabdados %}
+{% include 'parciais/_list_header.html' with icon_class='fas fa-bed' title='Mapa Visual de Leitos' subtitle='Estrutura desenhada e arrastável: monte a planta por mouse movido.' context_label='Estabelecimento' context_value=estabelecimento %}
+{% endblock %}
+
+{% block lista %}
+<style>
+  .glv-board {
+      background: repeating-linear-gradient(0deg, #f4f7fb 0 24px, #eef2f7 24px 25px),
+                  repeating-linear-gradient(90deg, #f4f7fb 0 24px, #eef2f7 24px 25px);
+      border: 1px solid #d7dee8;
+      border-radius: 12px;
+      padding: 14px;
+      min-height: 60vh;
+  }
+  .glv-ala { border: 2px dashed #6c8bb5; border-radius: 10px; margin-bottom: 14px; background: rgba(255,255,255,.65); }
+  .glv-ala > .glv-ala-titulo {
+      background: linear-gradient(135deg, #243447, #182330);
+      color: #fff; padding: 6px 12px; border-radius: 8px 8px 0 0;
+      font-weight: 700; font-size: .9rem; cursor: grab;
+  }
+  .glv-setor { border: 1px solid #b8c6d8; border-radius: 8px; margin: 10px; background: rgba(255,255,255,.7); }
+  .glv-setor > .glv-setor-titulo { font-weight: 700; font-size: .82rem; color: #243447; padding: 6px 10px; cursor: grab; }
+  .glv-locais { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 10px 10px; }
+  .glv-local {
+      border: 1px solid #9db4cc; border-radius: 8px; background: #fff;
+      min-width: 210px; flex: 1 1 210px; max-width: 340px;
+      box-shadow: 0 2px 6px rgba(15,23,42,.08);
+  }
+  .glv-local-titulo {
+      font-size: .78rem; font-weight: 700; color: #0b5ed7;
+      padding: 5px 8px; border-bottom: 1px solid #e3e9f0; cursor: grab;
+  }
+  .glv-leitos { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; min-height: 52px; }
+  .glv-leito {
+      width: 84px; border-radius: 8px; padding: 4px 6px; cursor: grab;
+      font-size: .72rem; font-weight: 700; color: #fff; user-select: none;
+      border: 2px solid transparent; text-align: center;
+      box-shadow: 0 1px 3px rgba(15,23,42,.25);
+      transition: transform .12s, box-shadow .12s;
+  }
+  .glv-leito:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(15,23,42,.3); }
+  .glv-leito small { display: block; font-weight: 400; font-size: .62rem; white-space: normal; }
+  .glv-zoom-bar {
+      position: sticky; bottom: 10px; z-index: 40;
+      margin: 10px auto 0; width: max-content;
+      background: rgba(24,35,48,.92); color: #fff;
+      border-radius: 24px; padding: 6px 14px;
+      display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,.3); font-size: .85rem;
+  }
+  .glv-zoom-bar button { background: none; border: none; color: #fff; font-size: 1rem; cursor: pointer; padding: 0 4px; }
+  .glv-zoom-bar button:hover { color: #6cf; }
+  .glv-badge-pend { position: absolute; top: -8px; right: -8px; }
+  #glv-btn-salvar { position: relative; }
+  .glv-btn-alerta { animation: glv-pulse 1.2s infinite; }
+  @keyframes glv-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(25,135,84,.5); } 50% { box-shadow: 0 0 0 8px rgba(25,135,84,0); } }
+  .glv-leito.s-O { background: #198754; }
+  .glv-leito.s-L { background: #0dcaf0; color: #083a42; }
+  .glv-leito.s-B { background: #dc3545; }
+  .glv-leito.s-H { background: #e0a800; color: #3d2c00; }
+  .glv-leito.s-none { background: #adb5bd; color: #212529; }
+  .glv-leito.dragging { opacity: .5; border-style: dashed; }
+  .glv-drop-ok { outline: 3px solid #198754; outline-offset: 2px; }
+  .glv-drop-hover { background: #e7f1ff !important; }
+  .glv-salvo { transition: background-color .4s; }
+</style>
+
+<div id="glv-mensagem" class="alert alert-info py-2 px-3 mb-2" style="display:none;"></div>
+
+<div class="d-flex flex-wrap gap-2 mb-2">
+    {% if pode_editar %}
+    <button id="glv-btn-salvar" class="btn btn-success btn-sm">
+        <i class="fas fa-save me-1"></i>Salvar estrutura
+        <span id="glv-badge-pend" class="badge bg-warning text-dark glv-badge-pend" style="display:none;">0</span>
+    </button>
+    <button id="glv-btn-desfazer" class="btn btn-outline-secondary btn-sm">
+        <i class="fas fa-rotate-left me-1"></i>Desfazer alterações
+    </button>
+    {% endif %}
+    <span class="badge bg-secondary align-self-center">Arraste os leitos entre os locais; o cartão mostra paciente e situação. Ctrl + roda = zoom. Duplo clique abre o detalhe.</span>
+</div>
+
+<div id="glv-board" class="glv-board" data-csrftoken="{{ csrf_token }}">
+    {% for ala in estrutura %}
+    <div class="glv-ala" data-ala="{{ ala.pk }}">
+        <div class="glv-ala-titulo"><i class="fas fa-building me-2"></i>{{ ala.nome }}</div>
+        {% for setor in ala.setores %}
+        <div class="glv-setor" data-setor="{{ setor.pk }}">
+            <div class="glv-setor-titulo"><i class="fas fa-layer-group me-2"></i>{{ setor.nome }}</div>
+            <div class="glv-locais">
+                {% for local in setor.locais %}
+                <div class="glv-local" data-local="{{ local.pk }}">
+                    <div class="glv-local-titulo"><i class="fas fa-door-open me-1"></i>{{ local.nome }}</div>
+                    <div class="glv-leitos">
+                        {% for item in local.leitos %}
+                        <div class="glv-leito s-{{ item.situacao|default:'none' }}"
+                             draggable="{% if pode_editar %}true{% else %}false{% endif %}"
+                             data-leito="{{ item.pk }}" data-local-original="{{ local.pk }}"
+                             title="{{ item.paciente|default:'Sem paciente' }}{% if item.observacoes %} — {{ item.observacoes }}{% endif %}">
+                            {{ item.leito }}
+                            {% if item.situacao == 'O' and item.paciente %}
+                            <small>{{ item.paciente|truncatechars:12 }}</small>
+                            {% elif item.situacao %}
+                            <small>{{ item.rotulo }}</small>
+                            {% else %}
+                            <small>Livre</small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% empty %}
+    <p class="text-muted mb-0">Nenhum leito ativo de internação neste estabelecimento.</p>
+    {% endfor %}
+</div>
+
+<div class="glv-zoom-bar">
+    <button id="glv-zoom-menos" title="Diminuir zoom">−</button>
+    <span id="glv-zoom-pct">100%</span>
+    <button id="glv-zoom-mais" title="Aumentar zoom">+</button>
+    <button id="glv-zoom-reset" title="Voltar ao tamanho normal" style="font-size:.75rem;">reset</button>
+</div>
+{% endblock %}
+
+{% block scriptcustom %}
+{{ block.super }}
+<script>
+(function () {
+    'use strict';
+    const board = document.getElementById('glv-board');
+    if (!board) return;
+    const CSRF = board.dataset.csrftoken;
+    const salvarBtn = document.getElementById('glv-btn-salvar');
+    const desfazerBtn = document.getElementById('glv-btn-desfazer');
+    const mensagem = document.getElementById('glv-mensagem');
+
+    // Estado inicial para "Desfazer": mapa leito -> local original (renderizado
+    // no servidor) + sequência original de cartões dentro de cada local.
+    const inicial = {};
+    board.querySelectorAll('.glv-leito').forEach(function (c) {
+        inicial[c.dataset.leito] = c.dataset.localOriginal;
+    });
+    const inicialSequencia = {};
+    board.querySelectorAll('.glv-leitos').forEach(function (zona) {
+        inicialSequencia[zoneKey(zona)] = Array.from(
+            zona.querySelectorAll('.glv-leito')).map(function (c) {
+            return c.dataset.leito;
+        });
+    });
+
+    function zoneKey(zona) {
+        return zona.closest('.glv-local').dataset.local;
+    }
+
+    function avisar(tipo, texto) {
+        mensagem.className = 'alert py-2 px-3 mb-2 alert-' + tipo;
+        mensagem.textContent = texto;
+        mensagem.style.display = 'block';
+        window.clearTimeout(avisar._t);
+        avisar._t = window.setTimeout(function () {
+            mensagem.style.display = 'none';
+        }, 5000);
+    }
+
+    // ---- DRAG & DROP (HTML5 nativo, por mouse) ----
+    let arrastado = null;
+    board.addEventListener('dragstart', function (ev) {
+        const card = ev.target.closest('.glv-leito');
+        if (!card) return;
+        arrastado = card;
+        card.classList.add('dragging');
+        ev.dataTransfer.effectAllowed = 'move';
+        try { ev.dataTransfer.setData('text/plain', card.dataset.leito); } catch (e) {}
+    });
+    board.addEventListener('dragend', function () {
+        if (arrastado) arrastado.classList.remove('dragging');
+        board.querySelectorAll('.glv-drop-hover, .glv-drop-ok')
+            .forEach(function (z) { z.classList.remove('glv-drop-hover', 'glv-drop-ok'); });
+        arrastado = null;
+    });
+    board.addEventListener('dragover', function (ev) {
+        const zona = ev.target.closest('.glv-leitos');
+        if (!zona || !arrastado) return;
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+        zona.classList.add('glv-drop-hover');
+        // Ghost insertion: mostra onde o cartão vai cair
+        const alvo = ev.target.closest('.glv-leito');
+        if (!alvo || alvo === arrastado) { zona.appendChild(arrastado); return; }
+        const rect = alvo.getBoundingClientRect();
+        const depois = (ev.clientX - rect.left) > rect.width / 2;
+        zona.insertBefore(arrastado, depois ? alvo.nextSibling : alvo);
+    });
+    board.addEventListener('dragleave', function (ev) {
+        const zona = ev.target.closest('.glv-leitos');
+        if (zona) zona.classList.remove('glv-drop-hover');
+    });
+    board.addEventListener('drop', function (ev) {
+        const zona = ev.target.closest('.glv-leitos');
+        if (!zona || !arrastado) return;
+        ev.preventDefault();
+        zona.classList.remove('glv-drop-hover');
+        if (zoneKey(zona) !== arrastado.dataset.localOriginal) {
+            avisar('info', 'Leito movido para outro local — clique em "Salvar estrutura" para gravar.');
+        }
+    });
+
+    // ---- SALVAR (AJAX): envia {leito: local} apenas dos movidos ----
+    function coletarAlteracoes() {
+        const movidos = [];
+        board.querySelectorAll('.glv-leito').forEach(function (c) {
+            const atual = c.closest('.glv-local').dataset.local;
+            if (atual !== c.dataset.localOriginal) {
+                movidos.push({ leito: Number(c.dataset.leito), local: Number(atual) });
+            }
+        });
+        return movidos;
+    }
+
+    function salvar() {
+        const movidos = coletarAlteracoes();
+        if (!movidos.length) {
+            avisar('info', 'Nenhuma alteração para salvar.');
+            return;
+        }
+        salvarBtn.disabled = true;
+        var urlSalvar = "{% url 'gl_leito_visual_salvar' %}";
+        fetch(urlSalvar, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': CSRF
+            },
+            body: JSON.stringify({ movimentos: movidos })
+        }).then(function (r) { return r.json(); }).then(function (dados) {
+            salvarBtn.disabled = false;
+            if (dados.ok) {
+                movidos.forEach(function (m) {
+                    const c = board.querySelector(
+                        '.glv-leito[data-leito="' + m.leito + '"]');
+                    if (c) c.dataset.localOriginal = String(m.local);
+                });
+                avisar('success', dados.mensagem || 'Estrutura salva.');
+                board.classList.add('glv-salvo');
+                pendentes = 0; atualizarPend();
+            } else {
+                avisar('warning', dados.mensagem || 'Não foi possível salvar.');
+            }
+        }).catch(function () {
+            salvarBtn.disabled = false;
+            avisar('danger', 'Falha de comunicação ao salvar a estrutura.');
+        });
+    }
+
+    function desfazer() {
+        board.querySelectorAll('.glv-leito').forEach(function (c) {
+            const destino = board.querySelector(
+                '.glv-local[data-local="' + inicial[c.dataset.leito] + '"] .glv-leitos');
+            if (destino) destino.appendChild(c);
+        });
+        // Restaura também a sequência original dentro de cada local
+        board.querySelectorAll('.glv-leitos').forEach(function (zona) {
+            const seq = inicialSequencia[zoneKey(zona)] || [];
+            seq.forEach(function (id) {
+                const c = zona.querySelector('.glv-leito[data-leito="' + id + '"]');
+                if (c) zona.appendChild(c);
+            });
+        });
+        avisar('info', 'Alterações desfeitas (não salvas).');
+    }
+
+    if (salvarBtn) salvarBtn.addEventListener('click', salvar);
+    if (desfazerBtn) desfazerBtn.addEventListener('click', desfazer);
+
+    // Duplo clique no cartão: abre o detalhe da ocupação, se houver
+    board.addEventListener('dblclick', function (ev) {
+        const card = ev.target.closest('.glv-leito');
+        if (!card) return;
+        const ocupacao = card.dataset.ocupacao;
+        if (ocupacao) {
+            var urlDet = "{% url 'gl_ocupacao_detalhe' pk=0 %}";
+            window.location = urlDet.replace('/0/', '/' + ocupacao + '/');
+        }
+    });
+
+    // ---- ZOOM: Ctrl+roda, barra flutuante e memória em localStorage ----
+    let escala = 1;
+    try { escala = Math.min(2, Math.max(0.5, parseFloat(localStorage.getItem('glv-zoom')) || 1)); } catch (e) {}
+    const pct = document.getElementById('glv-zoom-pct');
+    function aplicarZoom() {
+        board.style.transform = 'scale(' + escala + ')';
+        board.style.transformOrigin = 'top left';
+        if (pct) pct.textContent = Math.round(escala * 100) + '%';
+        try { localStorage.setItem('glv-zoom', String(escala)); } catch (e) {}
+    }
+    aplicarZoom();
+    board.addEventListener('wheel', function (ev) {
+        if (!ev.ctrlKey) return;
+        ev.preventDefault();
+        escala = Math.min(2, Math.max(0.5, escala + (ev.deltaY < 0 ? 0.1 : -0.1)));
+        aplicarZoom();
+    });
+    document.getElementById('glv-zoom-mais').addEventListener('click', function () {
+        escala = Math.min(2, escala + 0.1); aplicarZoom();
+    });
+    document.getElementById('glv-zoom-menos').addEventListener('click', function () {
+        escala = Math.max(0.5, escala - 0.1); aplicarZoom();
+    });
+    document.getElementById('glv-zoom-reset').addEventListener('click', function () {
+        escala = 1; aplicarZoom();
+    });
+
+    // ---- CONTADOR de alterações pendentes + aviso antes de sair ----
+    const badge = document.getElementById('glv-badge-pend');
+    function atualizarPend() {
+        const n = coletarAlteracoes().length;
+        if (badge) {
+            badge.textContent = String(n);
+            badge.style.display = n ? 'inline' : 'none';
+        }
+        if (salvarBtn) salvarBtn.classList.toggle('glv-btn-alerta', n > 0);
+        pendentes = n;
+    }
+    let pendentes = 0;
+    window.addEventListener('beforeunload', function (ev) {
+        if (pendentes > 0) { ev.preventDefault(); ev.returnValue = ''; }
+    });
+    const _avisarOriginal = avisar;
+    avisar = function (tipo, texto) { _avisarOriginal(tipo, texto); atualizarPend(); };
+    board.addEventListener('drop', atualizarPend);
+    board.addEventListener('dragend', atualizarPend);
+    atualizarPend();
+})();
+</script>
+{% endblock %}

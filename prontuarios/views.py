@@ -7,6 +7,7 @@ from admin_diagnosticos.models import ParametrosDiagnostico
 from admin_passagem_plantao.admin import ParametrosPassagemPlantaoAdmin
 from admin_passagem_plantao.models import ParametrosPassagemPlantao, TipoPassagemPlantao
 from .models import Adep, Diagnostico, PassagemPlantao, Prescricao
+from .models import Exame, ResultadoExame
 from django.db.models import Count, Prefetch
 from django.urls import resolve
 from django.http import HttpResponse, QueryDict
@@ -6051,6 +6052,18 @@ class GestaoPacientesListView(TemplateView):
 
             atendimento.ultimo_perdas_ganhos = PerdasGanhos.objects.filter(
                 atendimento=atendimento, status='A'
+            ).order_by('-dt_registro').first()
+
+            atendimento.ultimo_exame = Exame.objects.filter(
+                atendimento=atendimento, status='A'
+            ).order_by('-dt_registro').first()
+
+            atendimento.ultimo_resultado_exame = ResultadoExame.objects.filter(
+                exame__atendimento=atendimento, status='A'
+            ).order_by('-dt_registro').first()
+
+            atendimento.ultima_passagem_plantao = PassagemPlantao.objects.filter(
+                estabelecimento_id=estabelecimento_id, status='A'
             ).order_by('-dt_registro').first()
 
         context.update({

@@ -5,6 +5,10 @@ from . import views
 
 urlpatterns = [
     path('leito_mapa/', views.LeitoMapView.as_view(), name='gl_leito_mapa'),
+    path('leito_visual/', views.LeitoMapaVisualView.as_view(),
+         name='gl_leito_visual'),
+    path('leito_visual_salvar/', views.leito_visual_salvar,
+         name='gl_leito_visual_salvar'),
     path('leito/<int:leito_id>/ocupar/', views.OcuparLeitoView.as_view(),
          name='gl_leito_ocupar'),
     path('ocupacao/<int:pk>/saida/', views.SaidaLeitoView.as_view(),

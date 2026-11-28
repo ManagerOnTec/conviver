@@ -736,3 +736,147 @@ class OcupacaoDetailView(
         context['detail_url_name'] = 'gl_ocupacao_detalhe'
         context['nav_label'] = 'Navegar entre ocupações de leitos'
         return context
+
+
+# ---------------------------------------------------------------------------
+# MAPA VISUAL (tela desenhada e arrastável — etapa 2 do zznews)
+# ---------------------------------------------------------------------------
+class LeitoMapaVisualView(
+        LoginRequiredMixin, CustomPermissionRequiredMixin,
+        LiberacaoGLmixin, TemplateView):
+    """MAPA VISUAL DE LEITOS: planta desenhada (ala > setor > local > leito)
+    com cartões ARRASTÁVEIS por mouse para montar a estrutura. O salvar por
+    AJAX grava os movimentos de local (leito → local)."""
+
+    template_name = 'gestao_leitos/leito_mapa_visual.html'
+    permission_required = 'gestao_leitos.view_gestao'
+    login_url = reverse_lazy('login')
+    acao_gl = 'ver'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(_contexto_base(
+            self.request, 'Gestão de Leitos', 'Mapa Visual de Leitos'))
+        estabelecimento = _estabelecimento(self.request)
+
+        leitos = Leito.objects.filter(
+            status='A',
+            local__setor__estabelecimento=estabelecimento,
+            local__setor__ala__internacao=True,
+        ).select_related(
+            'local', 'local__setor', 'local__setor__ala',
+            'gestao', 'gestao__atendimento', 'gestao__atendimento__pessoa',
+        ).order_by('local__setor__ala__nome', 'local__setor__nome',
+                   'local__nome', 'leito')
+
+        # Estrutura aninhada: ala → setores → locais → leitos (cartões)
+        arvore = {}
+        for leito in leitos.select_related('local', 'local__setor',
+                                           'local__setor__ala'):
+            gestao = getattr(leito, 'gestao', None)
+            situacao = gestao.situacao if gestao and not gestao.dt_saida \
+                else None
+            rotulos = {'O': 'Ocupado', 'L': 'Livre', 'B': 'Bloqueado',
+                       'H': 'Higienização'}
+            item = {
+                'pk': leito.pk,
+                'leito': leito.leito,
+                'situacao': situacao,
+                'rotulo': rotulos.get(situacao, 'Livre'),
+                'paciente': (
+                    str(gestao.atendimento.pessoa)
+                    if situacao == 'O' and gestao and gestao.atendimento_id
+                    else ''),
+                'observacoes': (gestao.observacoes if gestao else ''),
+                'ocupacao': (gestao.pk if gestao and not gestao.dt_saida
+                             else None),
+            }
+            ala = leito.local.setor.ala
+            setor = leito.local.setor
+            local = leito.local
+            ala_dict = arvore.setdefault(ala.pk, {'obj': ala, 'setores': {}})
+            setor_dict = ala_dict['setores'].setdefault(
+                setor.pk, {'obj': setor, 'locais': {}})
+            local_dict = setor_dict['locais'].setdefault(
+                local.pk, {'obj': local, 'leitos': []})
+            local_dict['leitos'].append(item)
+
+        estrutura = []
+        for ala_dict in arvore.values():
+            setores = []
+            for setor_dict in ala_dict['setores'].values():
+                locais = []
+                for local_dict in setor_dict['locais'].values():
+                    locais.append({
+                        'pk': local_dict['obj'].pk,
+                        'nome': local_dict['obj'].nome,
+                        'leitos': local_dict['leitos'],
+                    })
+                setores.append({'pk': setor_dict['obj'].pk,
+                                'nome': setor_dict['obj'].nome,
+                                'locais': locais})
+            estrutura.append({'pk': ala_dict['obj'].pk,
+                              'nome': ala_dict['obj'].nome,
+                              'setores': setores})
+
+        context['estrutura'] = estrutura
+        context['pode_editar'] = ParametrosGestaoLeitos.pode(
+            self.request.user, estabelecimento, 'editar')
+        return context
+
+
+@transaction.atomic
+def leito_visual_salvar(request):
+    """POST AJAX: recebe {"movimentos": [{leito, local}, ...]} e grava a
+    mudança de LOCAL de cada leito (só quem pode editar, do estabelecimento
+    da sessão). Responde JSON com `ok` e mensagem amigável."""
+    import json
+    if not request.user.is_authenticated:
+        return JsonResponse({'ok': False, 'mensagem': 'Sessão expirada; '
+                             'entre novamente.'}, status=403)
+    estabelecimento = _estabelecimento(request)
+    if not ParametrosGestaoLeitos.pode(request.user, estabelecimento,
+                                       'editar'):
+        return JsonResponse(
+            {'ok': False,
+             'mensagem': 'Você não está liberado para editar a estrutura '
+                         'dos leitos neste estabelecimento. Solicite em '
+                         'Admin > Parâmetros da Gestão de Leitos.'},
+            status=403)
+    try:
+        dados = json.loads(request.body or b'{}')
+        movimentos = dados.get('movimentos') or []
+    except (ValueError, TypeError):
+        return JsonResponse({'ok': False,
+                             'mensagem': 'Dados inválidos recebidos.'},
+                            status=400)
+    if not movimentos:
+        return JsonResponse({'ok': True, 'mensagem': 'Nada a salvar.'})
+
+    movidos = 0
+    erros = []
+    for movimento in movimentos[:200]:
+        try:
+            leito = Leito.objects.select_related('local').get(
+                pk=int(movimento.get('leito')),
+                local__setor__estabelecimento=estabelecimento)
+            destino = Local.objects.get(
+                pk=int(movimento.get('local')),
+                setor__estabelecimento=estabelecimento, status='A')
+        except (Leito.DoesNotExist, Local.DoesNotExist,
+                TypeError, ValueError):
+            erros.append('Registro inválido no movimento informado.')
+            continue
+        if leito.local_id == destino.pk:
+            continue
+        leito.local = destino
+        leito.us_atualizacao = request.user
+        leito.dt_atualizacao = timezone.now()
+        leito.save(update_fields=['local', 'us_atualizacao', 'dt_atualizacao'])
+        movidos += 1
+    mensagem = (f'{movidos} leito(s) realocado(s) para o novo local.'
+                if movidos else 'Nenhuma alteração aplicada.')
+    if erros:
+        mensagem += ' Alguns movimentos foram ignorados: ' + '; '.join(erros)
+    return JsonResponse({'ok': bool(movidos or not erros),
+                         'mensagem': mensagem})

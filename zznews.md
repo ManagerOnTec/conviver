@@ -1,11 +1,4 @@
-melhorar telas gestao pacientes e introduzir modelos do app prontuarios faltantes dados
-
-
-criar telas com ilustracoes do mapa de gestao de leitos, com muito JS, sendo aberto no botao mapa de gestao de leitos,
-com visuais desenhados e arrastaveis para montar a estrutura por mouse movido, esboce e depois melhoramos.
-
-
-tentaar migrar para o padrao de templates e cbs:
+tentaar migrar para o padrao de templates e cbvs:
 -acordo de faturamento
 -pre fatura
 -fatura
