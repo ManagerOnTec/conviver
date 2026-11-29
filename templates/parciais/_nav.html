@@ -8,7 +8,7 @@
     <div class="d-flex align-items-center">
         <!-- Ícone do Módulo (Opcional, similar ao logo do Gemini) -->
         <i class="fas fa-cube text-white mr-2" style="font-size: 1.5rem;"></i>
-        <h5 class="text-white mb-0 ml-2" style="font-weight: 500;">{{ titulo }}</h5>
+        <h5 class="text-white mb-0 ml-2" style="font-weight: 500;">{{ func|default:titulo }}</h5>
     </div>
 
     <div class="d-flex gap-2">
@@ -24,7 +24,7 @@
 
 {% else %}
 <div id="func-menu" style="width: var(--sidebar-width, 225px);" class="bg-primary d-flex justify-content-start align-items-center p-2">
-    <h5 class="text-white mb-0">{{ titulo }}</h5>
+    <h5 class="text-white mb-0">{{ func|default:titulo }}</h5>
 </div>
 {% endif %}
 

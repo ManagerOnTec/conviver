@@ -1,0 +1,437 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulos %}{{ title }}|{% endblock %}
+{% block menul %}
+<div class="form-group text-left m-3 mt-2">
+    <a title="Clique aqui para voltar" href="{% url 'relatorios_listar' %}"
+        class="mt-2 list-group-item list-group-item-action voltar-link rounded">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+    <a title="Editar título, orientação, logo e imagem" href="{% url 'relatorio_editar' relatorio.pk %}"
+        class="mt-2 list-group-item list-group-item-action custom-link rounded">
+        <i class="fas fa-edit me-2"></i>Dados básicos
+    </a>
+</div>
+{% endblock %}
+{% block cabdados %}
+{% include 'parciais/_list_header.html' with icon_class='fas fa-tools' title=title subtitle='Monte o relatório em 4 passos — só clicando, sem digitar nada técnico.' context_label='Modelo' context_value=relatorio.modelo_nome %}
+{% endblock %}
+{% block lista %}
+<script type="application/json" id="introspeccao-json">{{ introspeccao_json|safe }}</script>
+<script type="application/json" id="configuracao-json">{{ configuracao_json|safe }}</script>
+<div class="container-fluid" id="montador"
+    data-url-gerar="{% url 'relatorio_gerar' relatorio.pk %}">
+    {% if messages %}
+    {% for message in messages %}
+    <div
+        class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-danger{% else %}alert-warning{% endif %}">
+        {{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <p class="mb-2"><i class="fas fa-info-circle text-primary me-1"></i>
+        Monte o relatório em 4 passos — <strong>só clicando</strong>, sem digitar nada técnico.</p>
+
+    <form id="form-montador" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="salvar">
+        <div class="row g-3">
+        <!-- MONTAGEM À ESQUERDA (col-lg-9) -->
+        <div class="col-lg-9 col-md-8 col-sm-12">
+
+        <!-- ========== PASSO 1: COLUNAS ========== -->
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><span class="badge bg-primary me-2">1</span><strong>Escolha as colunas</strong>
+                    — clique no <span class="badge bg-success">+</span> de cada campo para incluir</span>
+                <input type="text" id="filtro-campos" class="form-control form-control-sm"
+                    style="max-width:240px" placeholder="Procurar campo…">
+            </div>
+            <div class="card-body p-2">
+                <div id="lista-campos" class="lista-campos"></div>
+            </div>
+            <div class="card-header"><span><span class="badge bg-primary me-2">2</span><strong>Colunas do relatório</strong>
+                    — escolha o que mostrar da FK, marque Total e remova com <span class="badge bg-danger">×</span></span></div>
+            <div class="card-body p-2">
+                <ul id="selecionados" class="list-group list-group-flush"></ul>
+                <div id="selecionados-vazio" class="text-muted small p-2">
+                    Nenhuma coluna ainda — clique nos campos acima.
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== PASSO 3: CÁLCULOS (tudo selecionável) ========== -->
+        <div class="card mb-3">
+            <div class="card-header"><span><span class="badge bg-primary me-2">3</span><strong>Cálculos</strong>
+                    — monte a conta escolhendo campo, operação e campo:</span></div>
+            <div class="card-body p-2">
+                <div id="operacoes"></div>
+                <div class="linha-dinamica op-linha d-flex gap-2 align-items-center flex-wrap">
+                    <select class="form-select form-select-sm op-campo-a" style="width:auto;min-width:160px">
+                        <option value="">Campo…</option>
+                    </select>
+                    <select class="form-select form-select-sm op-simbolo" style="width:auto;min-width:70px">
+                        <option value="+">+ soma</option>
+                        <option value="-">− subtrai</option>
+                        <option value="*">× multiplica</option>
+                        <option value="/">÷ divide</option>
+                    </select>
+                    <select class="form-select form-select-sm op-campo-b" style="width:auto;min-width:160px">
+                        <option value="">Campo…</option>
+                        <option value="__num__">um número…</option>
+                    </select>
+                    <input type="number" step="any" class="form-control form-control-sm op-numero"
+                        style="width:110px" placeholder="Número" hidden>
+                    <input type="text" class="form-control form-control-sm op-nome"
+                        style="width:140px" placeholder="Nome do resultado (ex.: Saldo)">
+                    <label class="form-check form-switch m-0" title="Somar esta coluna no fim do relatório">
+                        <input type="checkbox" class="form-check-input op-total"> <span class="small">Total</span>
+                    </label>
+                    <button type="button" class="btn btn-sm btn-success btn-add-op">
+                        <i class="fas fa-plus"></i> Adicionar
+                    </button>
+                </div>
+                <div class="form-text">Os cálculos aparecem na lista abaixo após “Adicionar”.</div>
+                <div id="operacoes-salvas" class="mt-2"></div>
+            </div>
+        </div>
+
+        <!-- ========== PASSO 4: FILTROS, EXCLUSÕES E APARÊNCIA ========== -->
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header"><span><span class="badge bg-primary me-2">4</span><strong>Restrições</strong>
+                            — o que entra (filtros) e o que fica fora (exclusões)</span></div>
+                    <div class="card-body p-2">
+                        <label class="form-label small fw-bold mb-1">Filtros — só entra o que atender:</label>
+                        <div id="filtros"></div>
+                        <div class="linha-dinamica filtro-linha d-flex gap-2 align-items-center flex-wrap">
+                            <select class="form-select form-select-sm f-campo" style="width:auto;min-width:150px">
+                                <option value="">Campo…</option>
+                            </select>
+                            <select class="form-select form-select-sm f-operador" style="width:auto;min-width:130px"></select>
+                            <input type="text" class="form-control form-control-sm f-valor"
+                                style="width:130px" placeholder="valor">
+                            <button type="button" class="btn btn-sm btn-success btn-add-filtro">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                        <div id="filtros-salvos" class="mt-2"></div>
+                        <hr>
+                        <label class="form-label small fw-bold mb-1">Exclusões — NÃO compor o relatório:</label>
+                        <div id="exclusoes"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header"><strong>Aparência do PDF</strong></div>
+                    <div class="card-body p-2">
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">Título (cabeçalho de cada página)</label>
+                            <input type="text" class="form-control form-control-sm" name="titulo"
+                                value="{{ relatorio.titulo }}">
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small mb-1">Página</label>
+                            <select class="form-select form-select-sm" name="orientacao">
+                                <option value="R" {% if relatorio.orientacao == 'R' %}selected{% endif %}>Retrato (em pé)</option>
+                                <option value="P" {% if relatorio.orientacao == 'P' %}selected{% endif %}>Paisagem (deitada)</option>
+                            </select>
+                        </div>
+                        <div class="row g-1">
+                            <div class="col-4"><label class="form-label small mb-1">Rodapé esquerda</label>
+                                <input class="form-control form-control-sm" name="rodape_esquerda"
+                                    value="{{ relatorio.rodape_esquerda }}"></div>
+                            <div class="col-4"><label class="form-label small mb-1">Rodapé centro</label>
+                                <input class="form-control form-control-sm" name="rodape_centro"
+                                    value="{{ relatorio.rodape_centro }}"></div>
+                            <div class="col-4"><label class="form-label small mb-1">Rodapé direita</label>
+                                <input class="form-control form-control-sm" name="rodape_direita"
+                                    value="{{ relatorio.rodape_direita }}"></div>
+                        </div>
+                        <div class="form-text mt-1">Logo e imagem adicional ficam em “Dados básicos”.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div><!-- fim col montagem -->
+
+        <!-- SALVAR À DIREITA (padrão atendimento_cadastrar) -->
+        <div class="col-lg-3 col-md-4 col-sm-12">
+            {% include 'parciais/_workflow_submit_sidebar.html' with button_id='btn-montador-salvar' submit_label='Salvar configuração' status_title='Salvando...' status_spinner_class='text-success' status_text_class='text-success' %}
+        </div>
+        </div><!-- fim row -->
+    </form>
+</div>
+
+<style>
+.lista-campos{max-height:280px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;}
+.montador-item{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border:1px solid #e3e6ee;border-radius:6px;background:#fff;font-size:.88em;}
+.montador-item:hover{background:#eef4ff;border-color:#9db8f7;}
+.montador-item .tipo{font-size:.68em;color:#888;display:block;}
+.badge-fk{font-size:.62em;background:#e8eeff;border-radius:4px;padding:1px 5px;}
+.sel-fk{max-width:150px;font-size:.82em;}
+.selecionado-item{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;}
+.linha-dinamica{margin-bottom:6px;}
+.linha-salva{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#f4f6fa;border:1px solid #e3e6ee;border-radius:6px;padding:5px 8px;margin-bottom:5px;font-size:.88em;}
+.passo-num{display:inline-flex;width:22px;height:22px;border-radius:50%;background:#0d6efd;color:#fff;align-items:center;justify-content:center;font-size:.8em;margin-right:6px;}
+</style>
+{% endblock %}
+
+{% block scriptcustom %}
+<script>
+(function () {
+    const intro = JSON.parse(
+        document.getElementById('introspeccao-json').textContent);
+    const configuracao = JSON.parse(
+        document.getElementById('configuracao-json').textContent);
+    const form = document.getElementById('form-montador');
+    const indiceCampo = {};
+    intro.campos.forEach(c => indiceCampo[c.campo] = c);
+    intro.fks.forEach(f => indiceCampo[f.campo] = {...f, tipo: 'fk'});
+    // Configuração JÁ SALVA: o montador abre com o que foi gravado antes.
+    // tipo vem do índice (FK tem select, simples não) — nunca 'campo' genérico.
+    const selecionados = (configuracao.campos || [])
+        .filter(s => indiceCampo[s.campo])
+        .map(s => ({
+            campo: s.campo, rotulo: s.rotulo || indiceCampo[s.campo].rotulo,
+            tipo: indiceCampo[s.campo].tipo,
+            fk_campo: s.fk_campo || '', totalizar: !!s.totalizar,
+        }));
+    const opsSalvas = [];
+    const filtrosSalvos = [];
+
+    const tipoLegivel = {numero: 'número', data: 'data', texto: 'texto',
+        booleano: 'sim/não', fk: 'relacionado'};
+
+    // ---------- PASSO 1: campos disponíveis em GRID de cards ----------
+    const lista = document.getElementById('lista-campos');
+    const filtroBusca = document.getElementById('filtro-campos');
+    function renderLista() {
+        lista.innerHTML = '';
+        const termo = filtroBusca.value.toLowerCase();
+        // (as colunas salvas já foram carregadas em "selecionados")
+        Object.keys(indiceCampo).sort((a, b) =>
+            indiceCampo[a].rotulo.localeCompare(indiceCampo[b].rotulo)).forEach(chave => {
+            const dados = indiceCampo[chave];
+            if (termo && !dados.rotulo.toLowerCase().includes(termo) &&
+                !chave.toLowerCase().includes(termo)) return;
+            const div = document.createElement('div');
+            div.className = 'montador-item';
+            div.innerHTML =
+                `<span>${dados.rotulo}<span class="tipo">${tipoLegivel[dados.tipo] || dados.tipo}</span></span>` +
+                `<button type="button" class="btn btn-sm btn-success" title="Adicionar como coluna">+</button>`;
+            div.querySelector('button').onclick = () => adicionar(chave, dados);
+            lista.appendChild(div);
+        });
+    }
+    filtroBusca.addEventListener('input', renderLista);
+
+    // ---------- PASSO 2: selecionados ----------
+    function adicionar(chave, dados) {
+        if (selecionados.some(s => s.campo === chave)) return;
+        selecionados.push({
+            campo: chave, rotulo: dados.rotulo, tipo: dados.tipo,
+            fk_campo: dados.tipo === 'fk' ? '__str__' : '', totalizar: false});
+        renderSelecionados();
+    }
+    function renderSelecionados() {
+        const ul = document.getElementById('selecionados');
+        const vazio = document.getElementById('selecionados-vazio');
+        ul.innerHTML = '';
+        vazio.hidden = selecionados.length > 0;
+        selecionados.forEach((s, i) => {
+            const li = document.createElement('li');
+            li.className = 'list-group-item selecionado-item';
+            const ehFk = s.tipo === 'fk';
+            const fk = intro.fks.find(f => f.campo === s.campo);
+            li.innerHTML = `
+                <span>${s.rotulo}${ehFk ? ' <span class="badge-fk">relacionado</span>' : ''}</span>
+                ${ehFk ? `<select class="form-select form-select-sm sel-fk" title="O que mostrar deste cadastro">
+                    ${fk.opcoes.map(o => `<option value="${o.valor}"${o.valor === s.fk_campo ? ' selected' : ''}>${o.rotulo}</option>`).join('')}
+                </select>` : ''}
+                <label class="form-check form-switch m-0" title="Somar no fim do relatório">
+                    <input type="checkbox" class="form-check-input chk-total" ${s.totalizar ? 'checked' : ''}>
+                    <span class="small">Total</span></label>
+                <button type="button" class="btn btn-sm btn-outline-danger btn-remove" title="Remover coluna">×</button>`;
+            const sel = li.querySelector('.sel-fk');
+            if (sel) sel.onchange = e => { s.fk_campo = e.target.value; };
+            li.querySelector('.chk-total').onchange = e => { s.totalizar = e.target.checked; };
+            li.querySelector('.btn-remove').onclick = () => {
+                selecionados.splice(i, 1); renderSelecionados(); };
+            ul.appendChild(li);
+        });
+    }
+
+    // ---------- PASSO 3: cálculos 100% selecionáveis ----------
+    const numericos = intro.numericos;
+    const opcoesNumericos = numericos.map(n =>
+        `<option value="${n.campo}">${n.rotulo}</option>`).join('');
+    document.querySelectorAll('.op-campo-a, .op-campo-b').forEach(sel => {
+        sel.insertAdjacentHTML('beforeend', opcoesNumericos);
+    });
+    document.querySelectorAll('.op-campo-b').forEach(sel => {
+        sel.addEventListener('change', () => {
+            const numero = sel.closest('.op-linha').querySelector('.op-numero');
+            numero.hidden = sel.value !== '__num__';
+        });
+    });
+    // Operações JÁ SALVAS recriadas como chips
+    opsSalvas.push(...configuracao.operacoes.map(o => ({
+        nome: o.nome, rotulo: o.rotulo, formula: o.formula,
+        totalizar: !!o.totalizar,
+    })));
+    const opBuilder = document.querySelector('.op-linha');
+    function linhaOpAtual() {
+        const a = opBuilder.querySelector('.op-campo-a').value;
+        const simb = opBuilder.querySelector('.op-simbolo').value;
+        const bSel = opBuilder.querySelector('.op-campo-b').value;
+        const bNum = opBuilder.querySelector('.op-numero').value;
+        const nome = opBuilder.querySelector('.op-nome').value.trim();
+        const b = bSel === '__num__' ? (bNum || '0') : bSel;
+        return {a, simb, b, nome, valido: a && b && nome};
+    }
+    document.querySelector('.btn-add-op').onclick = () => {
+        const op = linhaOpAtual();
+        if (!op.valido) {
+            alert('Escolha o campo, a operação e o segundo campo (ou número), e dê um nome ao resultado.');
+            return;
+        }
+        opsSalvas.push({
+            nome: op.nome.replace(/\s+/g, '_').toLowerCase(),
+            rotulo: op.nome, formula: `${op.a} ${op.simb} ${op.b}`,
+            totalizar: opBuilder.querySelector('.op-total').checked});
+        renderOpsSalvas();
+    };
+    function renderOpsSalvas() {
+        const box = document.getElementById('operacoes-salvas');
+        box.innerHTML = '';
+        opsSalvas.forEach((op, i) => {
+            const div = document.createElement('div');
+            div.className = 'linha-salva';
+            div.innerHTML = `<span><i class="fas fa-calculator text-primary me-2"></i>
+                <strong>${op.rotulo}</strong> = ${op.formula}${op.totalizar ? ' <span class="badge bg-secondary">Total</span>' : ''}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger">×</button>`;
+            div.querySelector('button').onclick = () => { opsSalvas.splice(i, 1); renderOpsSalvas(); };
+            box.appendChild(div);
+        });
+    }
+
+    // Filtros salvos: recriar linhas com os valores gravados (após linhaFiltro)
+    // ---------- PASSO 4a: filtros ----------
+    const tiposOperador = {
+        numero: [['=', 'igual a'], ['!=', 'diferente de'], ['<', 'menor que'],
+                 ['<=', 'menor ou igual'], ['>', 'maior que'], ['>=', 'maior ou igual']],
+        data: [['=', 'igual a'], ['!=', 'diferente de'], ['<', 'antes de'],
+               ['<=', 'até'], ['>', 'depois de'], ['>=', 'a partir de']],
+        texto: [['=', 'igual a'], ['!=', 'diferente de'], ['contem', 'contém']],
+        booleano: [['=', 'igual a'], ['!=', 'diferente de']],
+        fk: [['=', 'igual a'], ['!=', 'diferente de']],
+    };
+    const todosCampos = [...intro.campos, ...intro.fks.map(f => ({
+        campo: f.campo, rotulo: f.rotulo, tipo: 'fk'}))];
+    const filtroBuilder = document.querySelector('.filtro-linha');
+    const selCampoFiltro = filtroBuilder.querySelector('.f-campo');
+    selCampoFiltro.insertAdjacentHTML('beforeend',
+        todosCampos.map(c => `<option value="${c.campo}">${c.rotulo}</option>`).join(''));
+    const selOpFiltro = filtroBuilder.querySelector('.f-operador');
+    function atualizarOperadoresFiltro() {
+        const dados = indiceCampo[selCampoFiltro.value];
+        const tipo = dados ? dados.tipo : 'texto';
+        selOpFiltro.innerHTML = (tiposOperador[tipo] || tiposOperador.texto)
+            .map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
+    }
+    selCampoFiltro.addEventListener('change', atualizarOperadoresFiltro);
+    // Filtros JÁ SALVOS aparecem como chips removíveis
+    filtrosSalvos.push(...(configuracao.filtros || []).map(f => ({
+        campo: f.campo, operador: f.operador, valor: f.valor,
+        rotuloCampo: indiceCampo[f.campo] ? indiceCampo[f.campo].rotulo : f.campo,
+    })));
+    document.querySelector('.btn-add-filtro').onclick = () => {
+        const campo = selCampoFiltro.value;
+        if (!campo) { alert('Escolha o campo do filtro.'); return; }
+        filtrosSalvos.push({
+            campo, operador: selOpFiltro.value,
+            valor: filtroBuilder.querySelector('.f-valor').value,
+            rotuloCampo: indiceCampo[campo] ? indiceCampo[campo].rotulo : campo});
+        renderFiltrosSalvos();
+    };
+    function renderFiltrosSalvos() {
+        const box = document.getElementById('filtros-salvos');
+        box.innerHTML = '';
+        filtrosSalvos.forEach((f, i) => {
+            const div = document.createElement('div');
+            div.className = 'linha-salva';
+            div.innerHTML = `<span><i class="fas fa-filter text-warning me-2"></i>
+                ${f.rotuloCampo} <strong>${f.operador}</strong> ${f.valor}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger">×</button>`;
+            div.querySelector('button').onclick = () => {
+                filtrosSalvos.splice(i, 1); renderFiltrosSalvos(); };
+            box.appendChild(div);
+        });
+    }
+
+    // ---------- PASSO 4b: exclusões (valores do banco) ----------
+    const exclusoesSalvas = configuracao.exclusoes || [];
+    function renderExclusoes() {
+        const container = document.getElementById('exclusoes');
+        if (!intro.excluiveis.length) {
+            container.innerHTML = '<div class="text-muted small">Este modelo não tem exclusões.</div>';
+            return;
+        }
+        container.innerHTML = '';
+        intro.excluiveis.forEach(ex => {
+            const salvo = exclusoesSalvas.find(e => e.campo === ex.campo);
+            const div = document.createElement('div');
+            div.className = 'linha-dinamica exclusao-linha d-flex gap-2 align-items-center mb-2';
+            div.innerHTML = `
+                <span class="text-nowrap">${ex.rotulo}:</span>
+                <select class="form-select form-select-sm ex-valor" style="width:auto;flex:1">
+                    <option value="">(nada excluído)</option>
+                    ${ex.valores.map(v => `<option value="${v.pk}"${salvo && String(salvo.valor) === String(v.pk) ? ' selected' : ''}>${v.texto}</option>`).join('')}
+                </select>
+                <input type="hidden" class="ex-campo" value="${ex.campo}">`;
+            container.appendChild(div);
+        });
+    }
+
+    // ---------- coleta e envio ----------
+    form.addEventListener('submit', () => {
+        const inputs = (nome, valor) => {
+            const h = document.createElement('input');
+            h.type = 'hidden'; h.name = nome; h.value = valor;
+            form.appendChild(h);
+        };
+        selecionados.forEach(s => {
+            inputs('campo[]', s.campo);
+            inputs('rotulo[]', s.rotulo);
+            inputs('fk_campo[]', s.fk_campo || '');
+            inputs('totalizar[]', s.totalizar ? '1' : '0');
+        });
+        filtrosSalvos.forEach(f => {
+            inputs('f_campo[]', f.campo);
+            inputs('f_operador[]', f.operador);
+            inputs('f_valor[]', f.valor);
+        });
+        opsSalvas.forEach(op => {
+            inputs('op_nome[]', op.nome);
+            inputs('op_rotulo[]', op.rotulo);
+            inputs('op_formula[]', op.formula);
+            inputs('op_totalizar[]', op.totalizar ? '1' : '0');
+        });
+        document.querySelectorAll('.exclusao-linha').forEach(l => {
+            const valor = l.querySelector('.ex-valor').value;
+            if (!valor) return;
+            inputs('ex_campo[]', l.querySelector('.ex-campo').value);
+            inputs('ex_valor[]', valor);
+        });
+    });
+
+    renderLista(); renderSelecionados(); renderExclusoes();
+    renderOpsSalvas(); renderFiltrosSalvos();
+})();
+</script>
+{% endblock %}
+
+{% block paginate %}{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static crispy_forms_tags %}
+{% block titulos %}{{ title }}|{% endblock %}
+{% block menul %}
+<div class="form-group text-left m-3 mt-2">
+    <a title="Clique aqui para voltar" href="{% url 'relatorios_listar' %}"
+        class="mt-2 list-group-item list-group-item-action voltar-link rounded">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
+    <a href="{% url 'relatorios_listar' %}" class="mt-2 list-group-item list-group-item-action custom-link rounded">
+        <i class="fas fa-list me-2"></i>Lista de Relatórios
+    </a>
+</div>
+{% endblock %}
+{% block cabdados %}
+{% include 'parciais/_list_header.html' with icon_class='fas fa-edit' title=title subtitle='Escolha módulo e modelo por seleção; informe o título do PDF e a orientação da página.' context_label='Estabelecimento' context_value=estabelecimento %}
+{% endblock %}
+{% block lista %}
+<form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row">
+        <!-- FORMULÁRIO À ESQUERDA (padrão atendimentos) -->
+        <div class="col-lg-9 col-md-8 col-sm-8 col-xs-12">
+            {{ form|crispy }}
+        </div>
+        <!-- BOTÕES À DIREITA: Salvar no padrão _workflow_submit_sidebar (como atendimentos) -->
+        <div class="col-lg-3 col-md-4 col-sm-4 col-xs-3">
+            {% include 'parciais/_workflow_submit_sidebar.html' with button_id='btn-relatorio-salvar' submit_label='Salvar e montar' status_title='Salvando...' status_spinner_class='text-success' status_text_class='text-success' %}
+        </div>
+    </div>
+</form>
+{% endblock %}
+{% block scriptcustom %}
+<script>
+    (function () {
+        // MODELO sempre SELECIONÁVEL: ao trocar o módulo, o select de modelo
+        // recarrega via AJAX — nunca digitar.
+        const selApp = document.getElementById('id_modelo_app');
+        const selModelo = document.getElementById('id_modelo_nome');
+        const atual = selModelo.value;
+        function carregar() {
+            const app = selApp.value;
+            if (!app) { selModelo.innerHTML = '<option value="">Selecione o modelo…</option>'; return; }
+            fetch('{% url "relatorio_modelos" "APP" %}'.replace('APP', app))
+                .then(r => r.json())
+                .then(dados => {
+                    selModelo.innerHTML = '<option value="">Selecione o modelo…</option>' +
+                        dados.modelos.map(m => `<option value="${m}"${m === atual ? ' selected' : ''}>${m}</option>`).join('');
+                });
+        }
+        selApp.addEventListener('change', carregar);
+        if (selApp.value && !atual) carregar();
+    })();
+</script>
+{% endblock %}
+{% block paginate %}{% endblock %}

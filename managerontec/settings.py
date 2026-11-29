@@ -190,6 +190,7 @@ INSTALLED_APPS = [
     'atas',
     'tinymce',
     'documentos_legais',
+    'gerador_relatorios',
 ]
 
 

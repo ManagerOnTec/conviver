@@ -667,6 +667,10 @@ def _grupos(registros, estabelecimentos,
                 fornecedor_sugerido = next(
                     (item for item in fornecedores_db
                      if _normalizar(item.descricao) == chave_nome), None)
+            # Fornecedor já existe (pelo CNPJ): traz o NOME do cadastro,
+            # não o que veio no boleto/NF.
+            if fornecedor_sugerido is not None:
+                nome_fornecedor = fornecedor_sugerido.descricao
             fornecedores.append({
                 'indice': indice,
                 'nome': nome_fornecedor,
@@ -1241,6 +1245,15 @@ def _salvar_fornecedores(form, grupos, usuario):
         nome = form.cleaned_data[f'{prefixo}_nome'].strip()
         cnpj = _normalizar_cnpj(form.cleaned_data.get(f'{prefixo}_cnpj'))
         empresa = _buscar_empresa_cnpj(cnpj)
+        if empresa:
+            # CNPJ já cadastrado: usa o fornecedor existente desse CNPJ
+            # e o nome oficial do cadastro (não o lido do boleto/NF).
+            existente_cnpj = Fornecedor.objects.filter(
+                empresa=empresa).first()
+            if existente_cnpj is not None:
+                resultado[indice] = existente_cnpj
+                continue
+            nome = empresa.razao_social or empresa.empresa or nome
         if empresa and empresa.tipo != 'fornecedor':
             raise ValidationError(
                 f'O CNPJ {cnpj} já está cadastrado como “'

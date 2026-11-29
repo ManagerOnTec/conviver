@@ -29,6 +29,7 @@ urlpatterns = [
     path('documentos-legais/', include('documentos_legais.urls')),
     path('admin_prescricoes/', include('admin_prescricoes.urls')),
     path('admin_pagamentos/', include('admin_pagamentos.urls')),
+    path('relatorios/', include('gerador_relatorios.urls')),
 
     # Login/logout do admin redirecionam para a tela única do sistema.
     # Ver managerontec/admin_site.py.

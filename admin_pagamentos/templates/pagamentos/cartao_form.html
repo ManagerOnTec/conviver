@@ -29,19 +29,13 @@
                     <form method="post" class="form">
                         {% csrf_token %}
                         {{ form|crispy }}
-                        <div class="row mt-4">
-                            <div class="col-md-12">
-                                <button type="submit" class="btn btn-success me-2">
-                                    <i class="fas fa-save me-2"></i>Salvar
-                                </button>
-                                <a href="{% url 'admin_pagamentos:cartao_listar' %}" class="btn btn-secondary">
-                                    <i class="fas fa-times me-2"></i>Cancelar
-                                </a>
-                            </div>
-                        </div>
                     </form>
                 </div>
             </div>
+        </div>
+        <!-- Botão flutuante padrão (como atendimento_cadastrar) -->
+        <div class="col-md-4">
+            {% include 'parciais/_workflow_submit_sidebar.html' with button_id='btn-cartao-salvar' submit_label='Salvar' status_title='Salvando...' status_spinner_class='text-success' status_text_class='text-success' %}
         </div>
     </div>
 </div>

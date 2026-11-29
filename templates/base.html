@@ -763,6 +763,25 @@
         transform: none;
       }
 
+      /* BOTÃO SALVAR FLUTUANTE: acompanha a rolagem (fixo na viewport),
+         ancorado à direita — vale para TODAS as telas que usam
+         _workflow_submit_sidebar (atendimentos, relatórios, agenda...).
+         Em telas estreitas (mobile) volta ao fluxo normal. */
+      .workflow-form-sidebar.workflow-form-stack {
+        position: fixed;
+        top: 50%;              /* centro vertical da tela */
+        transform: translateY(-50%);
+        right: 55px;           /* um dedo de folga da borda direita */
+        z-index: 1030;
+        width: min(240px, calc(100vw - 36px));
+        pointer-events: auto;
+      }
+      @media (max-width: 991.98px) {
+        .workflow-form-sidebar.workflow-form-stack {
+          position: static;
+          width: auto;
+        }
+      }
       .workflow-form-status {
         display: flex;
         align-items: center;
