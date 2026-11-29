@@ -133,3 +133,10 @@ chave_base64
 # Agentes IA e documentação de engenharia (não fazem parte do código Django)
 .agents/
 docs/
+
+# Scripts temporários de verificação/debug (padrão de teste com rollback)
+/_tmp_*.py
+/qa_*.mjs
+
+# Backups manuais do banco SQLite
+db.sqlite3.bak*
