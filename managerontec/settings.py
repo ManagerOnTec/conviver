@@ -316,6 +316,8 @@ TEMPLATES = [
                 # Banner "sem estabelecimento na sessão" do admin
                 # (templates/admin/base_site.html).
                 'managerontec.middlewares.aviso_sem',
+                # Estabelecimento da sessão em TODAS as telas (menul/base)
+                'managerontec.middlewares.estabelecimento_sessao',
             ],
         },
     },

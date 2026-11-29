@@ -4,16 +4,16 @@
 
 {% block menul %}
 <div class="form-group text-left m-3 mt-2">
+    <a title="Clique aqui para fechar" href="{% url 'gl_leito_mapa' %}"
+       class="mt-2 list-group-item list-group-item-action voltar-link rounded">
+        <i class="fas fa-arrow-left me-2"></i>Voltar
+    </a>
     <a href="" class="mt-2 list-group-item list-group-item-action bg-primary text-white rounded">
         <i class="fas fa-bed me-2"></i>Mapa Visual de Leitos
     </a>
     <a href="{% url 'gl_leito_mapa' %}" title="Abrir o mapa em tabela"
        class="mt-2 list-group-item list-group-item-action custom-link rounded">
         <i class="fas fa-table me-2"></i>Mapa em Tabela
-    </a>
-    <a title="Clique aqui para fechar" href="{% url 'gl_leito_mapa' %}"
-       class="mt-2 list-group-item list-group-item-action voltar-link rounded">
-        <i class="fas fa-arrow-left me-2"></i>Voltar
     </a>
 </div>
 {% endblock %}

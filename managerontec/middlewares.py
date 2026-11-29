@@ -269,3 +269,21 @@ def aviso_sem(request):
     except Exception:
         aviso = ''  # o aviso é acessório: nunca derruba a tela
     return {'aviso_sem_estab': aviso}
+
+
+def estabelecimento_sessao(request):
+    """Context processor GLOBAL: expõe `estabelecimento` (objeto da sessão)
+    e `estabelecimento_nome` em TODAS as telas (menul/base), sem depender da
+    view passar a variável no contexto — corrige o sumiço intermitente do
+    estabelecimento logado no bloco user/estabelecimento do menul."""
+    try:
+        est_id = request.session.get('estabelecimento_id')
+        if not est_id:
+            return {'estabelecimento': None, 'estabelecimento_nome': ''}
+        # Import tardio: evita import circular no startup
+        from admin_cadastros.models import Estabelecimento
+        est = Estabelecimento.objects.filter(pk=est_id).first()
+        return {'estabelecimento': est,
+                'estabelecimento_nome': (est.estabelecimento if est else '')}
+    except Exception:
+        return {'estabelecimento': None, 'estabelecimento_nome': ''}
