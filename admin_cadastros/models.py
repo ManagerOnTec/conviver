@@ -1,3 +1,4 @@
+import re
 from django.utils.text import camel_case_to_spaces
 from django.apps import apps
 from datetime import datetime
@@ -13,6 +14,22 @@ from django.contrib import messages
 from smart_selects.db_fields import ChainedForeignKey
 from django.db.models import Q
 from django.core.validators import FileExtensionValidator
+from django.core.validators import EmailValidator
+
+
+def _validar_lista_emails(valor):
+    """Valida campo com VÁRIOS e-mails separados por ',' ou ';'.
+
+    Cada item é validado individualmente (EmailValidator padrão do Django).
+    Vazio/None é válido (campo opcional).
+    """
+    if not valor:
+        return
+    for item in re.split(r'[,;]', valor):
+        item = item.strip()
+        if not item:
+            continue
+        EmailValidator(message=f'E-mail inválido: {item}')(item)
 
 meio_online_choices_cadastros = (
     ('VIDEO', 'Videoconferência'),
@@ -251,8 +268,14 @@ class Empresa(models.Model):
     whats = models.CharField(default='', max_length=14, null=True, blank=True)
     telefone = models.CharField(
         default='', max_length=14, null=True, blank=True)
-    email = models.EmailField(default='',
-                              max_length=50, blank=True, null=True, verbose_name='E-mail')
+    # E-mail(s) da empresa: aceita VÁRIOS separados por vírgula ou ponto-e-
+    # vírgula (ex.: "a@x.com, b@y.com; c@z.com") — validador verifica cada
+    # item. CharField (não EmailField, que aceita apenas um endereço).
+    email = models.CharField(
+        default='', max_length=255, blank=True, null=True,
+        verbose_name='E-mail(s)',
+        help_text='Vários e-mails separados por vírgula (,) ou ponto e vírgula (;).',
+        validators=[_validar_lista_emails])
     rua = models.CharField(default='', max_length=255, blank=True,
                            null=True, verbose_name='Rua')
     numero = models.CharField(default='', max_length=5, blank=True,

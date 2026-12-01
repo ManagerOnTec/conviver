@@ -20,6 +20,15 @@ class Oficios(models.Model):
     anexo = models.FileField(upload_to='anexos/oficios/%Y/%m/', blank=True, null=True, help_text='Adicione arquivos dos formatos PDF, JPG, JPEG, PNG.',
                              validators=[FileExtensionValidator(['pdf', 'jpg', 'jpeg', 'png']), validate_anexo_file])
 
+    # FK OPCIONAL para AcordoFaturamento: diferencie ofícios criados por
+    # acordo (botão "Enviar Ofício" na listagem de acordos) e permite
+    # recuperar o PDF relacionado lá. Import tardio para evitar ciclo.
+    acordo_faturamento = models.ForeignKey(
+        'admin_faturas.AcordoFaturamento', on_delete=models.PROTECT,
+        blank=True, null=True, related_name='oficios',
+        verbose_name='Acordo de Faturamento',
+        help_text='Preenchido quando o ofício é gerado por um acordo.')
+
     estabelecimento = models.ForeignKey(
         Estabelecimento, on_delete=models.PROTECT)
 
@@ -43,3 +52,35 @@ class Oficios(models.Model):
 
     def __str__(self):
         return f"{self.pk}"
+
+    # ------------------------------------------------------------------
+    # Link mailto: destinatários vêm da empresa do PAGADOR do ACORDO
+    # relacionado (acordo_faturamento.pagador_pj.email — aceita vários
+    # separados por ',' ou ';'). Sem acordo/e-mail → mailto simples.
+    # ------------------------------------------------------------------
+    @property
+    def mailto_destinatarios(self):
+        """E-mails (vírgula-separados) do pagador do acordo relacionado."""
+        if not self.acordo_faturamento_id:
+            return ''
+        pagador = self.acordo_faturamento.pagador_pj
+        valor_email = getattr(pagador, 'email', '') if pagador else ''
+        if not valor_email:
+            return ''
+        import re
+        itens = [e.strip() for e in re.split(r'[,;]', valor_email) if e.strip()]
+        return ','.join(itens)
+
+    @property
+    def mailto_renovacao(self):
+        """URL mailto pronta: destinatários (se houver) + assunto + corpo."""
+        from urllib.parse import quote
+        base = 'mailto:'
+        if self.mailto_destinatarios:
+            base += self.mailto_destinatarios + '?'
+        else:
+            base += '?'
+        return (
+            f'{base}subject={quote(self.observacao)}'
+            f'&body={quote("Segue em anexo o ofício. Atenciosamente,")}'
+        )

@@ -44,7 +44,9 @@ class OficiosCreateForm(FilterByStatusMixin, forms.ModelForm):
     class Meta:
         model = Oficios
         exclude = ('dt_registro', 'dt_atualizacao',
-                   'us_registro', 'us_atualizacao', 'status', 'estabelecimento',)
+                   'us_registro', 'us_atualizacao', 'status', 'estabelecimento',
+                   # FK do acordo é definida programaticamente (enviar_oficio)
+                   'acordo_faturamento',)
 
 
 class OficiosDetailForm(forms.ModelForm):
@@ -79,4 +81,6 @@ class OficiosUpdateForm(FilterByStatusMixin, forms.ModelForm):
     class Meta:
         model = Oficios
         exclude = ('dt_registro', 'dt_atualizacao', 'us_registro',
-                   'us_atualizacao', 'estabelecimento',)
+                   'us_atualizacao', 'estabelecimento',
+                   # FK do acordo não é editável — preservada pela view
+                   'acordo_faturamento',)

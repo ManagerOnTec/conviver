@@ -288,6 +288,13 @@ class OficiosUpdateView(LoginRequiredMixin, CustomPermissionRequiredMixin, Filte
         pessoa = None
         form.instance.pessoa = pessoa
 
+        # PRESERVA a FK do acordo: o form de edição não tem este campo e o
+        # save() zeraria — a FK é o vínculo com o acordo (link "Ofício" e
+        # "✎ Editar" da listagem de acordos dependem dela).
+        if self.object.acordo_faturamento_id:
+            form.instance.acordo_faturamento_id = \
+                self.object.acordo_faturamento_id
+
         estabelecimento_id = self.request.session.get("estabelecimento_id")
 
         # Atualizar os campos de atualização
@@ -310,6 +317,28 @@ class OficiosUpdateView(LoginRequiredMixin, CustomPermissionRequiredMixin, Filte
                 messages.success(self.request, "PDF assinado com sucesso!")
             else:
                 messages.warning(self.request, "PDF gerado sem assinatura!")
+
+            # Ofício vinculado a um AcordoFaturamento: atualizar o PDF
+            # espelhado no acordo (link "Ofício" da listagem de acordos).
+            # Relatorio/ContentType já estão importados no topo do módulo.
+            if self.object.acordo_faturamento_id:
+                rel_pdf = Relatorio.objects.filter(
+                    content_type=ContentType.objects.get_for_model(Oficios),
+                    object_id=self.object.pk).order_by('-pk').first()
+                acordo = self.object.acordo_faturamento
+                if rel_pdf and rel_pdf.relatorio:
+                    from django.core.files.base import ContentFile
+                    with rel_pdf.relatorio.open('rb') as arquivo:
+                        conteudo = arquivo.read()
+                    acordo.oficio_renovacao.save(
+                        f'oficio_renovacao_{acordo.pk}.pdf',
+                        ContentFile(conteudo), save=False)
+                acordo.oficio_renovacao_dt = timezone.now()
+                acordo.us_atualizacao = self.request.user
+                acordo.dt_atualizacao = timezone.now()
+                acordo.save(update_fields=[
+                    'oficio_renovacao', 'oficio_renovacao_dt',
+                    'us_atualizacao', 'dt_atualizacao'])
 
         messages.success(self.request, "Ofício atualizado com sucesso.")
         return HttpResponseRedirect(self.get_success_url())

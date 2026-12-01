@@ -61,6 +61,16 @@ class AcordoFaturamento(models.Model):
         verbose_name='Início Vigência', help_text='Início vigência do contrato')
     final_vigencia = models.DateField(
         verbose_name='Final Vigência', help_text='Final vigência do contrato')
+    # OFÍCIO DE RENOVAÇÃO: PDF gerado a partir do botão "Enviar Ofício" na
+    # listagem. Vazio = ainda não enviado; após gerado, guarda o arquivo e a
+    # data de geração (dt_registro do arquivo / dt geracao marcada).
+    oficio_renovacao = models.FileField(
+        'Ofício de Renovação', upload_to='oficios_renovacao/',
+        blank=True, null=True,
+        help_text='PDF do ofício de renovação contratual gerado pelo sistema.')
+    oficio_renovacao_dt = models.DateTimeField(
+        'Ofício gerado em', blank=True, null=True,
+        help_text='Data/hora em que o ofício de renovação foi gerado.')
     fatura_vig_inicial = models.BooleanField(
         default=True, help_text='Marque para gerar pré-fatura no primeiro mês de vigência')
     fatura_vig_final = models.BooleanField(

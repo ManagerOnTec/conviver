@@ -1,4 +1,5 @@
 from django.forms import DateInput
+import re
 from django.core.exceptions import PermissionDenied
 from django.core.exceptions import ValidationError
 from django.middleware.csrf import get_token
@@ -741,7 +742,8 @@ class AcordoFaturamentoAdmin(BotaoExcluirLinhaMixin, EdicaoComRegrasMixin, Exclu
                     'excluir_linha', 'acordo_faturamento', 'pagador_pj',
                     'pagador_pf', 'display_clientes', 'client_count',
                     'nr_contrato', 'nr_aditivo', 'inicio_vigencia',
-                    'final_vigencia', 'dia_envio', 'dias_pagamento',
+                    'final_vigencia', 'oficio_renovacao_column',
+                    'dia_envio', 'dias_pagamento',
                     'valor_mensal', 'valor_diaria', 'empenho_global',
                     'total_value', 'tx_retencao_nf', 'vl_retencao_nf',
                     'modo_fatura', 'estabelecimento', 'status']
@@ -884,6 +886,166 @@ class AcordoFaturamentoAdmin(BotaoExcluirLinhaMixin, EdicaoComRegrasMixin, Exclu
         return super().changelist_view(
             request, extra_context=extra_context)
 
+    # ------------------------------------------------------------------
+    # OFÍCIO DE RENOVAÇÃO (coluna na listagem + geração de PDF)
+    # ------------------------------------------------------------------
+    @admin.display(description='Ofício Renovação')
+    def oficio_renovacao_column(self, obj):
+        """Vazio com botão ENVIAR OFÍCIO quando não enviado;
+        após gerado, link para abrir o PDF com a data de geração + link
+        para EDITAR o ofício relacionado (oficios_editar). Ao salvar a
+        edição, o PDF é regenerado e o espelho no acordo é atualizado."""
+        if obj.oficio_renovacao:
+            data = timezone.localtime(obj.oficio_renovacao_dt) \
+                if obj.oficio_renovacao_dt else None
+            rotulo_data = data.strftime('%d/%m/%Y %H:%M') if data else ''
+            oficio_vinculado = obj.oficios.order_by('-pk').first()
+            link_editar = ''
+            if oficio_vinculado:
+                link_editar = format_html(
+                    ' <a class="button" title="Editar o ofício relacionado '
+                    '(ao salvar, o PDF do acordo é atualizado)" '
+                    'href="{}">✎ Editar</a>',
+                    reverse('oficios_editar',
+                            args=[oficio_vinculado.pk]))
+            # Link mailto: abre um NOVO e-mail no cliente de correio do
+            # navegador (Gmail web via ?view=cm não funciona por link
+            # direto; mailto abre o app padrão — Outlook/Thunderbird/Gmail
+            # configurado como handler). Assunto + corpo com o texto do
+            # ofício; anexo do PDF fica a anexar manualmente pelo usuário.
+            link_email = ''
+            if oficio_vinculado:
+                from urllib.parse import quote
+                assunto = (
+                    f'Ofício de renovação contratual — Contrato '
+                    f'{obj.nr_contrato or ""}')
+                corpo = (
+                    'Prezados,\n\nSegue em anexo o ofício de renovação '
+                    'contratual e reajuste de valores (IPCA) do contrato '
+                    f'{obj.nr_contrato or ""}.\n\nAtenciosamente,')
+                # DESTINATÁRIOS: e-mail(s) da empresa do PAGADOR do acordo
+                # (separados por , ou ; no cadastro). mailto usa ','.
+                destinatarios = _emails_da_empresa(getattr(obj.pagador_pj, 'email', ''))
+                mailto = 'mailto:'
+                if destinatarios:
+                    mailto += destinatarios + '?'  # mailto:dest1,dest2?subject=...
+                else:
+                    mailto += '?'
+                link_email = format_html(
+                    ' <a class="button" title="Abrir novo e-mail com os '
+                    'destinatários do acordo, assunto e texto do ofício '
+                    '(anexe o PDF manualmente)" '
+                    'href="{}subject={}&body={}">✉ E-mail</a>',
+                    mailto, quote(assunto), quote(corpo))
+            return format_html(
+                '<a class="button" href="{}" target="_blank" '
+                'title="Abrir PDF do ofício">Ofício</a>{}{}'
+                '<br><small>{}</small>',
+                reverse('admin:enviar_oficio_renovacao', args=[obj.pk]),
+                link_editar,
+                link_email,
+                rotulo_data)
+        return format_html(
+            '<a class="button" style="background:#0d6efd;color:#fff" '
+            'title="Gerar e enviar ofício de renovação" '
+            'href="{}">Enviar Ofício</a>',
+            reverse('admin:enviar_oficio_renovacao', args=[obj.pk]))
+
+    def enviar_oficio_view(self, request, acordo_faturamento_id):
+        """Cria um OFÍCIO (app oficios) vinculado ao acordo, com o texto
+        inicializado com os dados do acordo na descrição do ofício.
+
+        Reaproveita a estrutura existente: cria o ``Oficios`` (que gera o
+        PDF assinado via ``salvar_pdf_prontuario`` no fluxo normal — aqui
+        geramos o PDF na hora com o mesmo utilitário). O PDF fica:
+        - no Oficio (anexo) — aberto pelo link "Ofício";
+        - registrado no acordo (oficio_renovacao/oficio_renovacao_dt).
+        """
+        from django.contrib import messages
+        from django.shortcuts import get_object_or_404, redirect
+        from django.http import HttpResponse
+        from oficios.models import Oficios
+        from prontuarios.utils import salvar_pdf_prontuario
+        from admin_pagamentos.importacao import _normalizar_cnpj
+
+        acordo = get_object_or_404(AcordoFaturamento,
+                                   pk=acordo_faturamento_id)
+
+        # Ofício de renovação mais recente deste acordo (cria só se não existir)
+        oficio_vinculado = acordo.oficios.order_by('-pk').first()
+
+        # Já enviado: abre o PDF espelhado no próprio acordo
+        if acordo.oficio_renovacao:
+            with acordo.oficio_renovacao.open('rb') as arquivo:
+                conteudo = arquivo.read()
+            resposta = HttpResponse(conteudo, content_type='application/pdf')
+            resposta['Content-Disposition'] = (
+                f'inline; filename="oficio_renovacao_{acordo.pk}.pdf"')
+            return resposta
+
+        try:
+            estabelecimento = _estabelecimento_do_request(request)
+            empresa = estabelecimento.empresa if estabelecimento else None
+            if empresa is None:
+                raise ValidationError(
+                    'Selecione o estabelecimento na barra superior antes de '
+                    'gerar o ofício (a empresa do estabelecimento é a '
+                    'remetente).')
+            cnpj_empresa = _normalizar_cnpj(empresa.cnpj or '')
+
+            texto = _texto_oficio_renovacao(acordo, empresa, cnpj_empresa)
+            # Reutiliza o ofício vinculado existente (evita duplicar a cada
+            # "Enviar Ofício"); só cria quando não há nenhum.
+            oficio = oficio_vinculado or Oficios.objects.create(
+                observacao=(f'Ofício de renovação — Acordo #{acordo.pk} '
+                            f'(Contrato {acordo.nr_contrato or "—"})')[:255],
+                oficio=texto,
+                estabelecimento=estabelecimento,
+                acordo_faturamento=acordo,
+                assinar=True,
+                us_registro=request.user,
+                dt_registro=timezone.now(),
+                status='A',
+            )
+            if oficio_vinculado:
+                oficio.oficio = texto  # texto sempre atualizado
+                oficio.save(update_fields=['oficio'])
+
+            # ESTRUTURA EXISTENTE dos ofícios: gerar pelo utilitário padrão
+            # (cabeçalho padrão + assinatura digital quando há certificado).
+            # O PDF é gravado no Relatorio (tipo='oficios') apontando o ofício.
+            relatorio = salvar_pdf_prontuario(
+                request.user, oficio, assinar=oficio.assinar)
+
+            # Espelha o PDF (do Relatorio do ofício) no acordo para o link
+            from admin_relatorios.models import Relatorio
+            from django.contrib.contenttypes.models import ContentType
+            rel_pdf = Relatorio.objects.filter(
+                tipo='oficios',
+                object_id=oficio.pk).order_by('-pk').first()
+            if rel_pdf and rel_pdf.relatorio:
+                with rel_pdf.relatorio.open('rb') as arquivo:
+                    conteudo = arquivo.read()
+                acordo.oficio_renovacao.save(
+                    f'oficio_renovacao_{acordo.pk}.pdf',
+                    ContentFile(conteudo), save=False)
+            acordo.oficio_renovacao_dt = timezone.now()
+            acordo.us_atualizacao = request.user
+            acordo.dt_atualizacao = timezone.now()
+            acordo.save()
+
+            messages.success(
+                request, 'Ofício de renovação criado (app Ofícios), PDF '
+                'gerado e vinculado ao acordo.')
+        except ValidationError as erro:
+            messages.error(request, '; '.join(erro.messages))
+        except Exception as erro:
+            messages.error(
+                request, f'Não foi possível gerar o ofício: {erro}. '
+                'Revise os dados do acordo e do estabelecimento.')
+        return redirect(
+            'admin:admin_faturas_acordofaturamento_changelist')
+
     def get_urls(self):
         urls = super().get_urls()
         custom_urls = [
@@ -893,6 +1055,10 @@ class AcordoFaturamentoAdmin(BotaoExcluirLinhaMixin, EdicaoComRegrasMixin, Exclu
             path('gerar_prefaturas/<int:acordo_faturamento_id>/',
                  self.admin_site.admin_view(self.gerar_prefaturas_view),
                  name='gerar_prefaturas'),
+            # OFÍCIO DE RENOVAÇÃO: gera o PDF com os dados do acordo.
+            path('enviar_oficio/<int:acordo_faturamento_id>/',
+                 self.admin_site.admin_view(self.enviar_oficio_view),
+                 name='enviar_oficio_renovacao'),
             # IMPORTAÇÃO da planilha CONVENIOS.xlsx (botão na changelist).
             path('importar-planilha/',
                  self.admin_site.admin_view(self.importar_planilha_view),
@@ -3162,3 +3328,131 @@ admin.site.register(Fatura, FaturaAdmin)
 # pelo MODAL “Baixas (n)” na listagem da fatura — ver `baixas_da_fatura_view`.
 # A administração continua registrada apenas nos Livros de Recibos/contas a
 # receber, onde a baixa é lançada como linha da fatura.
+
+
+# ----------------------------------------------------------------------
+# OFÍCIO DE RENOVAÇÃO — helpers (texto + PDF)
+# ----------------------------------------------------------------------
+def _emails_da_empresa(valor_email):
+    """Normaliza o campo e-mail (aceita vários separados por , ou ;) para
+    a lista do mailto: separada por vírgulas, sem espaços.
+
+    Retorna '' quando não há e-mails.
+    """
+    if not valor_email:
+        return ''
+    itens = [e.strip() for e in re.split(r'[,;]', valor_email) if e.strip()]
+    return ','.join(itens)
+
+
+def _estabelecimento_do_request(request):
+    """Estabelecimento da sessão (ou padrão do perfil do usuário)."""
+    from admin_cadastros.models import Estabelecimento
+    estabelecimento_id = request.session.get('estabelecimento_id')
+    if estabelecimento_id:
+        return Estabelecimento.objects.filter(
+            pk=estabelecimento_id).select_related('empresa').first()
+    return None
+
+
+def _texto_oficio_renovacao(acordo, empresa, cnpj_empresa):
+    """Monta o texto do ofício com os dados do acordo e da remetente.
+
+    Retorna HTML com <p>/<br/> — mesmo formato que o campo de evolução
+    usa — para que o PDF oficial (via ``genParagrafosRel`` →
+    ``_build_html_flowables``) mantenha as quebras de parágrafo e a lista
+    de dados do contrato bem apresentada.
+    """
+    def _p(conteudo):
+        return f'<p>{conteudo}</p>'
+    def _data(valor):
+        return valor.strftime('%d/%m/%Y') if valor else '____/____/______'
+
+    def _cnpj_formatado(cnpj):
+        """00.000.000/0000-00 quando tiver 14 dígitos."""
+        digitos = re.sub(r'\D', '', cnpj or '')
+        if len(digitos) == 14:
+            return (f'{digitos[:2]}.{digitos[2:5]}.{digitos[5:8]}/'
+                    f'{digitos[8:12]}-{digitos[12:]}')
+        return cnpj or '—'
+
+    # Pagador PJ (Empresa) — prioridade; se PF, usa o nome/cpf da pessoa
+    pagador_pj = acordo.pagador_pj
+    if pagador_pj:
+        nome_pagador = pagador_pj.razao_social or pagador_pj.empresa or ''
+        cnpj_pagador = _cnpj_formatado(pagador_pj.cnpj)
+    else:
+        pagador_pf = acordo.pagador_pf
+        nome_pagador = str(pagador_pf) if pagador_pf else '—'
+        cnpj_pagador = getattr(pagador_pf, 'cpf', '—') if pagador_pf else '—'
+
+    # Clientes (ManyToMany Pessoa) — lista os primeiros nomes
+    clientes = list(acordo.cliente.all()[:3])
+    nomes_clientes = ', '.join(
+        getattr(cl, 'razao_social', '') or getattr(cl, 'nome', '') or str(cl)
+        for cl in clientes) or '—'
+
+    nome_empresa = empresa.razao_social or empresa.empresa
+    contrato = f'nº {acordo.nr_contrato}' if acordo.nr_contrato else '—'
+    aditivo = f'nº {acordo.nr_aditivo}' if acordo.nr_aditivo else 'não se aplica'
+    vigencia = f'{_data(acordo.inicio_vigencia)} a {_data(acordo.final_vigencia)}'
+
+    return (
+        _p('OFÍCIO – SOLICITAÇÃO DE RENOVAÇÃO CONTRATUAL E REAJUSTE DE VALORES')
+        + _p(f'À<br/>{nome_pagador}<br/>CNPJ: {cnpj_pagador}')
+        + _p(f'Assunto: Solicitação de renovação contratual e reajuste de '
+             f'valores – Contrato {contrato}.')
+        + _p('Prezados Senhores,')
+        + _p(
+            f'A {nome_empresa}, inscrita no CNPJ sob o nº '
+            f'{_cnpj_formatado(cnpj_empresa)}, por meio deste ofício, vem '
+            f'SOLICITAR A RENOVAÇÃO DO CONTRATO {contrato}, cuja vigência '
+            f'atual compreende o período de {vigencia}, bem como o REAJUSTE '
+            f'DOS VALORES CONTRATUAIS, com base no IPCA acumulado do período, '
+            f'conforme previsto nas cláusulas contratuais.')
+        + _p('Para fins de identificação, seguem os dados do contrato:')
+        + _p(
+            f'Contrato: {contrato};<br/>'
+            f'Aditivo: {aditivo};<br/>'
+            f'Vigência atual: {vigencia};<br/>'
+            f'Contratada: {nome_empresa};<br/>'
+            f'CNPJ da contratada: {_cnpj_formatado(cnpj_empresa)};\n'
+            f'Cliente vinculado: {nomes_clientes}.')
+        + _p(
+            'Diante do exposto, solicitamos a análise e as providências '
+            'necessárias para formalização da renovação contratual, bem como '
+            'a aplicação do reajuste previsto, a fim de assegurar a '
+            'continuidade da prestação dos serviços assistenciais.')
+        + _p(
+            'Colocamo-nos à disposição para quaisquer esclarecimentos e para '
+            'a realização dos ajustes contratuais necessários.')
+        + _p('Atenciosamente,')
+        + _p(f'{nome_empresa.upper()}<br/>'
+             f'CNPJ: {_cnpj_formatado(cnpj_empresa)}')
+    )
+
+
+def _pdf_oficio_renovacao(texto):
+    """Gera o PDF (A4 retrato, corpo em Helvetica 11) e devolve os bytes."""
+    from io import BytesIO
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+
+    buffer = BytesIO()
+    documento = SimpleDocTemplate(
+        buffer, pagesize=A4,
+        leftMargin=25 * mm, rightMargin=25 * mm,
+        topMargin=25 * mm, bottomMargin=25 * mm,
+        title='Ofício de Renovação Contratual')
+    estilo = ParagraphStyle(
+        'CorpoOficio', fontName='Helvetica', fontSize=11, leading=16)
+    historia = []
+    for bloco in texto.split('\n\n'):
+        bloco_seguro = bloco.replace('&', '&amp;').replace('<', '&lt;') \
+            .replace('>', '&gt;').replace('\n', '<br/>')
+        historia.append(Paragraph(bloco_seguro, estilo))
+        historia.append(Spacer(1, 3 * mm))
+    documento.build(historia)
+    return buffer.getvalue()
