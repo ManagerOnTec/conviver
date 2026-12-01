@@ -28,7 +28,7 @@
             {% if pessoa_form.alergico.value == 'S' %}
             <div class="patient-record-alert patient-record-alert-compact">
                 <span>Alergia(s)</span>
-                <span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>
+                <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
                 <strong>{{ pessoa_form.alergias.value }}</strong>
             </div>
             {% endif %}

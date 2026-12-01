@@ -98,11 +98,11 @@
       <tr>
         <td>
           <div class="listing-action-bar">
-            <a href="{% url 'documentos_legais_excluir' pk=documento.pk %}" class="btn btn-outline-danger btn-sm listing-action-btn" title="Excluir">
+            <a href="{% url 'documentos_legais_excluir' pk=documento.pk %}" class="btn btn-outline-danger btn-sm listing-action-btn" title="Excluir" aria-label="Excluir documento legal">
               <i class="fas fa-trash"></i>
             </a>
             {% if documento.pdf_gerado %}
-            <a href="{% url 'documentos_legais_pdf' pk=documento.pk %}" target="_blank" class="btn btn-outline-success btn-sm listing-action-btn" title="Abrir PDF">
+            <a href="{% url 'documentos_legais_pdf' pk=documento.pk %}" target="_blank" class="btn btn-outline-success btn-sm listing-action-btn" title="Abrir PDF" aria-label="Abrir PDF do documento legal">
               <i class="fas fa-print"></i>
             </a>
             {% endif %}

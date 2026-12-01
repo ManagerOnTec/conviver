@@ -1,5 +1,8 @@
-{% extends 'base.html' %} {% load static %} {% load crispy_forms_tags %} {% load
-templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load templatetags %}
+{% block titulos %}{{title}}|{% endblock %} {% block menul %}
 <!-- LINKS DO MENU LATERAL -->
 <div class="form-group text-left m-3 mt-2">
   <a title="Novo" href="{% url 'oficios_cadastrar' %}"
@@ -73,7 +76,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
             <a
               href="{% url 'oficios_editar' pk=oficios.pk %}"
               title="Editar"
-              type="button"
+              aria-label="Editar ofício"
               class="btn btn-outline-warning btn-sm edit-evolucao-btn listing-action-btn"
               id="btn-edit"
             >
@@ -90,6 +93,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
               <button
                 type="submit"
                 title="Excluir"
+                aria-label="Excluir ofício"
                 class="btn btn-outline-danger btn-sm listing-action-btn"
               >
                 <i class="fas fa-trash"></i>
@@ -101,6 +105,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
             <a
               href="{{ oficios.anexo.url }}"
               title="Visualizar Anexo"
+              aria-label="Visualizar anexo do ofício"
               class="btn btn-outline-info btn-sm listing-action-btn"
               target="_blank"
             >
@@ -114,6 +119,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
             <a
               href="{{ oficios.mailto_renovacao }}"
               title="Abrir novo e-mail{% if oficios.mailto_destinatarios %} com os destinatários do acordo{% endif %} (anexe o PDF manualmente)"
+              aria-label="Abrir e-mail do ofício"
               class="btn btn-outline-primary btn-sm listing-action-btn"
             >
               <i class="fas fa-envelope"></i>
@@ -122,6 +128,8 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
             <!--CONCATENAR E ABRIR OS PDFS-->
             <a
               href="{% url 'combine_pdfs_specific' object_id=oficios.pk tipo='oficios' %}"
+              title="Imprimir ofício"
+              aria-label="Imprimir ofício"
               class="btn btn-outline-success btn-sm listing-action-btn"
               target="_blank"
             >
@@ -132,7 +140,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
         </td>
 
         <td>{{ oficios.pk }}</td>
-        <td>{{ oficios.observacao }}</td>
+        <td class="listing-cell-wrap">{{ oficios.observacao }}</td>
         <td>{{ oficios.dt_registro|date:"d/m/Y H:i" }}</td>
         <td>{{ oficios.us_registro }}</td>
         <td>{{ oficios.dt_atualizacao|date:"d/m/Y H:i" }}</td>

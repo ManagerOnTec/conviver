@@ -136,6 +136,7 @@
                         {% if prescricao.status == 'A' %}
                         <!--CONCATENAR E ABRIR OS PDFS-->
                         <a href="{% url 'combine_pdfs_specific' object_id=prescricao.pk tipo='prescricao' %}"
+                            title="Imprimir prescrição" aria-label="Imprimir prescrição"
                             class="btn btn-outline-success btn-sm listing-action-btn" target="_blank">
                             <i class="fas fa-print"></i>
                         </a>

@@ -1,5 +1,8 @@
-{% extends 'base.html' %} {% load static %} {% load crispy_forms_tags %} {% load
-templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load templatetags %}
+{% block titulos %}{{title}}|{% endblock %} {% block menul %}
 <!-- LINKS DO MENU LATERAL -->
 <div class="form-group text-left m-3 mt-2">
   <a
@@ -77,7 +80,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
             <a
               href="{% url 'atas_editar' pk=atas.pk %}"
               title="Editar"
-              type="button"
+              aria-label="Editar ata"
               class="btn btn-outline-warning btn-sm edit-evolucao-btn listing-action-btn"
               id="btn-edit"
             >
@@ -94,6 +97,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
               <button
                 type="submit"
                 title="Excluir"
+                aria-label="Excluir ata"
                 class="btn btn-outline-danger btn-sm listing-action-btn"
               >
                 <i class="fas fa-trash"></i>
@@ -105,6 +109,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
             <a
               href="{{ atas.anexo.url }}"
               title="Visualizar Anexo"
+              aria-label="Visualizar anexo da ata"
               class="btn btn-outline-info btn-sm listing-action-btn"
               target="_blank"
             >
@@ -114,6 +119,8 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
             <!--CONCATENAR E ABRIR OS PDFS-->
             <a
               href="{% url 'combine_pdfs_specific' object_id=atas.pk tipo='atas' %}"
+              title="Imprimir ata"
+              aria-label="Imprimir ata"
               class="btn btn-outline-success btn-sm listing-action-btn"
               target="_blank"
             >
@@ -124,7 +131,7 @@ templatetags %} {% block titulos %}{{title}}|{% endblock %} {% block menul %}
         </td>
 
         <td>{{ atas.pk }}</td>
-        <td class="cor-e" data-cor="{{ evolucao.tipo_evolucao.cor }}">
+        <td class="cor-e listing-cell-wrap" data-cor="{{ evolucao.tipo_evolucao.cor }}">
           {{ atas.assunto }}
         </td>
         <td>{{ atas.dt_registro|date:"d/m/Y H:i" }}</td>

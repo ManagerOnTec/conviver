@@ -123,12 +123,12 @@
             <tr class="data-row" {% if agenda.tipo.cor %}style="border-left: 4px solid {{ agenda.tipo.cor }};"{% endif %}>
                 <td>
                     <div class="listing-action-bar">
-                        <a href="{% url 'agendapaciente_detalhe' pk=agenda.pk %}" title="Ver"
+                        <a href="{% url 'agendapaciente_detalhe' pk=agenda.pk %}" title="Ver" aria-label="Ver agendamento"
                            class="btn btn-outline-primary btn-sm listing-action-btn">
                             <i class="fas fa-folder-open"></i>
                         </a>
                         {% if pode_editar %}
-                        <a href="{% url 'agendapaciente_editar' pk=agenda.pk %}" title="Editar"
+                        <a href="{% url 'agendapaciente_editar' pk=agenda.pk %}" title="Editar" aria-label="Editar agendamento"
                            class="btn btn-outline-warning btn-sm listing-action-btn">
                             <i class="fas fa-edit"></i>
                         </a>
@@ -139,7 +139,7 @@
                               onsubmit="return confirm('Tem certeza que deseja excluir este agendamento? Esta ação não pode ser desfeita.');"
                               class="d-inline">
                             {% csrf_token %}
-                            <button type="submit" title="Excluir"
+                            <button type="submit" title="Excluir" aria-label="Excluir agendamento"
                                     class="btn btn-outline-danger btn-sm listing-action-btn">
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -155,7 +155,7 @@
                 <td>{{ agenda.exame|default:"-" }}</td>
                 <td>{{ agenda.local|default:"-" }}</td>
                 <td>{{ agenda.responsavel|default:"-" }}</td>
-                <td class="col-anotacao" title="{{ agenda.observacao }}">
+                <td class="col-anotacao listing-cell-wrap" title="{{ agenda.observacao }}">
                     {{ agenda.observacao|truncatechars:100|default:"-" }}
                 </td>
 
@@ -170,7 +170,7 @@
                                 data-paciente="{{ agenda.atendimento.pessoa }}"
                                 data-data="{{ agenda.dt_efetuado|date:'d/m/Y H:i'|default:'-' }}"
                                 data-observacao="{{ agenda.observacao_execucao }}"
-                                title="Ver anotação da execução">
+                                title="Ver anotação da execução" aria-label="Ver anotação da execução">
                             <i class="far fa-comment-alt me-1"></i>Ver anotação
                         </button>
                         {% else %}

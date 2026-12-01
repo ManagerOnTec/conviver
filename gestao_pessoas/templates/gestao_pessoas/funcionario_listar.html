@@ -152,12 +152,12 @@
             <tr class="data-row">
                 <td>
                     <div class="listing-action-bar">
-                        <a href="{% url 'gp_funcionario_detalhe' pk=funcionario.pk %}" title="Visualizar"
+                        <a href="{% url 'gp_funcionario_detalhe' pk=funcionario.pk %}" title="Visualizar" aria-label="Visualizar funcionário"
                             class="btn btn-outline-primary btn-sm listing-action-btn">
                             <i class="fas fa-folder-open"></i>
                         </a>
                         {% if pode_editar %}
-                        <a href="{% url 'gp_funcionario_editar' pk=funcionario.pk %}" title="Editar"
+                        <a href="{% url 'gp_funcionario_editar' pk=funcionario.pk %}" title="Editar" aria-label="Editar funcionário"
                             class="btn btn-outline-warning btn-sm listing-action-btn">
                             <i class="fas fa-edit"></i>
                         </a>

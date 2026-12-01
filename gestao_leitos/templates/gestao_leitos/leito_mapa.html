@@ -122,7 +122,7 @@
                 <td>
                     <div class="listing-action-bar">
                         {% if leito.gestao %}
-                        <a href="{% url 'gl_ocupacao_detalhe' pk=leito.gestao.pk %}" title="Visualizar"
+                        <a href="{% url 'gl_ocupacao_detalhe' pk=leito.gestao.pk %}" title="Visualizar" aria-label="Visualizar ocupação"
                             class="btn btn-outline-primary btn-sm listing-action-btn">
                             <i class="fas fa-folder-open"></i>
                         </a>
@@ -130,24 +130,24 @@
                         {% if pode_editar %}
                         {% if not leito.gestao or leito.gestao.dt_saida or leito.gestao.situacao != 'O' %}
                         <a href="{% url 'gl_ocupacao_cadastrar' %}?leito={{ leito.pk }}"
-                            title="Ocupar leito"
+                            title="Ocupar leito" aria-label="Ocupar leito"
                             class="btn btn-outline-success btn-sm listing-action-btn">
                             <i class="fas fa-user-plus"></i>
                         </a>
                         {% else %}
-                        <button type="button" title="Registrar saída"
+                        <button type="button" title="Registrar saída" aria-label="Registrar saída do leito"
                             class="btn btn-outline-danger btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-saida" data-url="{% url 'gl_ocupacao_saida' pk=leito.gestao.pk %}">
                             <i class="fas fa-door-open"></i>
                         </button>
                         <a href="{% url 'gl_ocupacao_editar' pk=leito.gestao.pk %}"
-                            title="Trocar leito / editar ocupação"
+                            title="Trocar leito / editar ocupação" aria-label="Trocar leito ou editar ocupação"
                             class="btn btn-outline-warning btn-sm listing-action-btn">
                             <i class="fas fa-right-left"></i>
                         </a>
                         {% endif %}
                         {% if leito.gestao %}
-                        <button type="button" title="Bloquear/Desbloquear/Higienização"
+                        <button type="button" title="Bloquear/Desbloquear/Higienização" aria-label="Alterar situação do leito"
                             class="btn btn-outline-secondary btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-status" data-url="{% url 'gl_ocupacao_status' pk=leito.gestao.pk %}">
                             <i class="fas fa-lock"></i>
@@ -159,7 +159,7 @@
                               onsubmit="return confirm('Excluir/Liberar o registro deste leito? O leito ficará LIVRE e o movimento ficará registrado.');"
                               class="d-inline">
                             {% csrf_token %}
-                            <button type="submit" title="Excluir/Liberar registro (leito fica LIVRE)"
+                            <button type="submit" title="Excluir/Liberar registro (leito fica LIVRE)" aria-label="Liberar registro de ocupação"
                                     class="btn btn-outline-danger btn-sm listing-action-btn">
                                 <i class="fas fa-trash"></i>
                             </button>

@@ -94,7 +94,7 @@
                         <form method="post" action="{% url 'gtd_tarefa_acao' pk=tarefa.pk acao='iniciar' %}"
                             class="d-inline">
                             {% csrf_token %}
-                            <button type="submit" title="Iniciar tarefa"
+                            <button type="submit" title="Iniciar tarefa" aria-label="Iniciar tarefa"
                                 class="btn btn-outline-primary btn-sm listing-action-btn">
                                 <i class="fas fa-play"></i>
                             </button>
@@ -104,12 +104,12 @@
                         <form method="post" action="{% url 'gtd_tarefa_acao' pk=tarefa.pk acao='concluir' %}"
                             class="d-inline" onsubmit="return confirm('Concluir esta tarefa?');">
                             {% csrf_token %}
-                            <button type="submit" title="Concluir tarefa"
+                            <button type="submit" title="Concluir tarefa" aria-label="Concluir tarefa"
                                 class="btn btn-outline-success btn-sm listing-action-btn">
                                 <i class="fas fa-check"></i>
                             </button>
                         </form>
-                        <button type="button" title="Cancelar tarefa"
+                        <button type="button" title="Cancelar tarefa" aria-label="Cancelar tarefa"
                             class="btn btn-outline-danger btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-tarefa-cancelar"
                             data-url="{% url 'gtd_tarefa_acao' pk=tarefa.pk acao='cancelar' %}">
@@ -117,19 +117,19 @@
                         </button>
                         {% endif %}
                         {% if tarefa.status == 'C' or tarefa.status == 'X' %}
-                        <button type="button" title="Reabrir tarefa"
+                        <button type="button" title="Reabrir tarefa" aria-label="Reabrir tarefa"
                             class="btn btn-outline-warning btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-tarefa-reabrir"
                             data-url="{% url 'gtd_tarefa_acao' pk=tarefa.pk acao='reabrir' %}">
                             <i class="fas fa-rotate-left"></i>
                         </button>
                         {% endif %}
-                        <button type="button" title="Adicionar anotação"
+                        <button type="button" title="Adicionar anotação" aria-label="Adicionar anotação à tarefa"
                             class="btn btn-outline-secondary btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-tarefa-anotar" data-url="{% url 'gtd_tarefa_anotar' pk=tarefa.pk %}">
                             <i class="fas fa-comment-alt"></i>
                         </button>
-                        <a href="{% url 'gtd_tarefa_editar' pk=tarefa.pk %}" title="Editar"
+                        <a href="{% url 'gtd_tarefa_editar' pk=tarefa.pk %}" title="Editar" aria-label="Editar tarefa"
                             class="btn btn-outline-warning btn-sm listing-action-btn">
                             <i class="fas fa-edit"></i>
                         </a>
@@ -138,7 +138,7 @@
                         <form method="post" action="{% url 'gtd_tarefa_inativar' pk=tarefa.pk %}" class="d-inline"
                             onsubmit="return confirm('Cancelar/inativar esta tarefa? O histórico será mantido.');">
                             {% csrf_token %}
-                            <button type="submit" title="Cancelar (inativar)"
+                            <button type="submit" title="Cancelar (inativar)" aria-label="Cancelar e inativar tarefa"
                                 class="btn btn-outline-danger btn-sm listing-action-btn">
                                 <i class="fas fa-trash"></i>
                             </button>

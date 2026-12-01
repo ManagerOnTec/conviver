@@ -93,31 +93,31 @@
             <tr class="data-row" style="border-left: 4px solid {{ documento.situacao_cor }};">
                 <td>
                     <div class="listing-action-bar">
-                        <a href="{% url 'gtd_documento_detalhe' pk=documento.pk %}" title="Visualizar"
+                        <a href="{% url 'gtd_documento_detalhe' pk=documento.pk %}" title="Visualizar" aria-label="Visualizar documento"
                             class="btn btn-outline-primary btn-sm listing-action-btn">
                             <i class="fas fa-folder-open"></i>
                         </a>
                         {% if pode_editar %}
-                        <a href="{% url 'gtd_documento_editar' pk=documento.pk %}" title="Editar"
+                        <a href="{% url 'gtd_documento_editar' pk=documento.pk %}" title="Editar" aria-label="Editar documento"
                             class="btn btn-outline-warning btn-sm listing-action-btn">
                             <i class="fas fa-edit"></i>
                         </a>
                         {% if documento.validado %}
-                        <button type="button" title="Desvalidar documento"
+                        <button type="button" title="Desvalidar documento" aria-label="Desvalidar documento"
                             class="btn btn-outline-secondary btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-desvalidar"
                             data-url="{% url 'gtd_documento_desvalidar' pk=documento.pk %}">
                             <i class="fas fa-rotate-left"></i>
                         </button>
                         {% else %}
-                        <button type="button" title="Validar documento"
+                        <button type="button" title="Validar documento" aria-label="Validar documento"
                             class="btn btn-outline-success btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-validar"
                             data-url="{% url 'gtd_documento_validar' pk=documento.pk %}">
                             <i class="fas fa-clipboard-check"></i>
                         </button>
                         {% endif %}
-                        <button type="button" title="Registrar renovação"
+                        <button type="button" title="Registrar renovação" aria-label="Registrar renovação"
                             class="btn btn-outline-info btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-renovar" data-url="{% url 'gtd_documento_renovar' pk=documento.pk %}"
                             data-vigencia-inicial="{{ documento.vigencia_inicial|date:'Y-m-d'|default:'' }}"
@@ -125,7 +125,7 @@
                             data-inicio-renovacao="{{ documento.inicio_renovacao|date:'Y-m-d'|default:'' }}">
                             <i class="fas fa-sync-alt"></i>
                         </button>
-                        <button type="button" title="Adicionar anotação"
+                        <button type="button" title="Adicionar anotação" aria-label="Adicionar anotação ao documento"
                             class="btn btn-outline-secondary btn-sm listing-action-btn" data-bs-toggle="modal"
                             data-bs-target="#modal-anotar" data-url="{% url 'gtd_documento_anotar' pk=documento.pk %}">
                             <i class="fas fa-comment-alt"></i>
@@ -137,7 +137,7 @@
                             onsubmit="return confirm('Inativar este documento? O histórico será mantido.');"
                             class="d-inline">
                             {% csrf_token %}
-                            <button type="submit" title="Inativar"
+                            <button type="submit" title="Inativar" aria-label="Inativar documento"
                                 class="btn btn-outline-danger btn-sm listing-action-btn">
                                 <i class="fas fa-ban"></i>
                             </button>
@@ -146,7 +146,7 @@
                     </div>
                 </td>
                 <td>{{ documento.tipo }}</td>
-                <td>{{ documento.descricao_documento|default:"—" }}</td>
+                <td class="listing-cell-wrap">{{ documento.descricao_documento|default:"—" }}</td>
                 <td>
                     {% if documento.anexo %}
                     <a href="{{ documento.anexo.url }}" target="_blank" title="Abrir anexo">

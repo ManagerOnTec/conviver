@@ -129,12 +129,12 @@
 
                 <td>
                     <div class="listing-action-bar">
-                        <a href="{% url 'atendimento_detalhe' pk=atendimento.pk %}" title="Ver" type="button"
+                        <a href="{% url 'atendimento_detalhe' pk=atendimento.pk %}" title="Ver" aria-label="Ver atendimento"
                             class="btn btn-outline-primary btn-sm listing-action-btn">
                             <i class="fas fa-folder-open"></i>
                         </a>
 
-                        <a href="{% url 'atendimento_editar' pk=atendimento.pk %}" title="Editar" type="button"
+                        <a href="{% url 'atendimento_editar' pk=atendimento.pk %}" title="Editar" aria-label="Editar atendimento"
                             class="btn btn-outline-warning btn-sm edit-atendimento-btn listing-action-btn">
                             <i class="fas fa-edit"></i>
                         </a>
@@ -143,7 +143,7 @@
                             onsubmit="return confirm('Tem certeza que deseja excluir o atendimento?');"
                             style="display: inline-block;">
                             {% csrf_token %}
-                            <button type="submit" title="Excluir" class="btn btn-outline-danger btn-sm listing-action-btn">
+                            <button type="submit" title="Excluir" aria-label="Excluir atendimento" class="btn btn-outline-danger btn-sm listing-action-btn">
                                 <i class="fas fa-trash"></i>
                             </button>
                         </form>
@@ -208,9 +208,7 @@
 
 
             <tr>
-                <td>
-                <td colspan="8">Nenhum registro</td>
-                </td>
+                <td colspan="20" class="text-center text-muted py-4">Nenhum registro</td>
             </tr>
             {% endfor %}
 
