@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CONVIVER / MANAGERONTEC - TEXTOS PADRONIZADOS PARA DOCUMENTOS
+ * PEP CLOUD - TEXTOS PADRONIZADOS PARA DOCUMENTOS
  * Atas | Oficios | Orcamentos  ->  admin_relatorios.TextoDocumentoPadrao
  * ============================================================================
  * Fonte de dados : /texto-padrao/<tipo>/   (atas | oficios | orcamentos)

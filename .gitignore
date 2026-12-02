@@ -56,7 +56,7 @@ coverage.xml
 
 # Django stuff:
 *.log
-managerontec/settings_local.py
+pepcloud/settings_local.py
 media/
 db.sqlite3
 db.sqlite3-journal
@@ -124,7 +124,7 @@ dmypy.json
 .pyre/
 
 # Arquivo json credencial GCS
-managerontec/credenciais/*.json 
+pepcloud/credenciais/*.json
 credenciais/
 # Arquivo json credencial GCP convertido em base64 ele deve ser copiado para var de ambiente de PRODUCAO
 chave_base64.txt

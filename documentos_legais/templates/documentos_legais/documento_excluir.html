@@ -5,8 +5,8 @@
 
 {% block menul %}
 <div class="form-group text-left mt-2 m-3">
-  <a href="{{ documentos_legais_index }}" class="mt-2 list-group-item list-group-item-action custom-link rounded">
-    <i class="fas fa-times-circle me-2"></i>Cancelar
+  <a href="{{ documentos_legais_index }}" class="mt-2 list-group-item list-group-item-action voltar-link rounded">
+    <i class="fas fa-arrow-left me-2"></i>Voltar
   </a>
   <a href="{{ detalhe_atendimento_url }}" class="mt-2 list-group-item list-group-item-action custom-link rounded">
     <i class="fas fa-arrow-left me-2"></i>Atendimento
@@ -20,33 +20,40 @@
 
 {% block lista %}
 <div class="container">
-  <div class="alert alert-danger mt-3" role="alert">
-    <strong>Atenção:</strong> documentos legais não podem ser editados. A exclusão é definitiva e remove o PDF gerado, a
-    assinatura e as fotos vinculadas a este registro.
-  </div>
-
-  <div class="workflow-form-panel">
-    <div class="row g-3">
-      <div class="col-md-6"><strong>Código:</strong> {{ documento_legal.codigo_documento }}</div>
-      <div class="col-md-6"><strong>Tipo:</strong> {{ documento_legal.tipo_documento }}</div>
-      <div class="col-md-6"><strong>Responsável:</strong> {{ documento_legal.responsavel_nome }}</div>
-      <div class="col-md-6"><strong>CPF do Responsável:</strong> {{ documento_legal.responsavel_cpf }}</div>
-      <div class="col-md-6"><strong>Dt. Assinatura:</strong> {% if documento_legal.dt_assinatura %}{{
-        documento_legal.dt_assinatura|date:"d/m/Y H:i" }}{% endif %}</div>
-      <div class="col-md-6"><strong>Status:</strong> {{ documento_legal.get_status_display }}</div>
-    </div>
-  </div>
-
-  <form method="post" action="{% url 'documentos_legais_excluir' pk=documento_legal.pk %}"
-    class="workflow-form-shell mt-3" id="form-documento-legal-excluir">
+  <form method="post" action="{% url 'documentos_legais_excluir' pk=documento_legal.pk %}" class="workflow-form-shell mt-3" id="form-documento-legal-excluir">
     {% csrf_token %}
-    <div class="d-flex justify-content-end">
-      <a href="{{ documentos_legais_index }}" class="btn btn-outline-dark mx-2 ml-2">
-        <i class="fas fa-times-circle" style="transition: color 0.3s"></i>Cancelar
-      </a>
-      <button id="btn-documento-legal-excluir" type="submit" title="Excluir" class="btn btn-outline-danger mx-2 ml-2">
-        <i class="fas fa-trash" style="transition: color 0.3s"></i>Excluir
-      </button>
+    <div class="workflow-form-layout">
+      <div class="workflow-form-main">
+        <div class="alert alert-danger" role="alert">
+          <strong>Atenção:</strong> documentos legais não podem ser editados. A exclusão é definitiva e remove o PDF gerado, a assinatura e as fotos vinculadas a este registro.
+        </div>
+
+        <div class="workflow-form-panel">
+          <div class="row g-3">
+            <div class="col-md-6"><strong>Código:</strong> {{ documento_legal.codigo_documento }}</div>
+            <div class="col-md-6"><strong>Tipo:</strong> {{ documento_legal.tipo_documento }}</div>
+            <div class="col-md-6"><strong>Responsável:</strong> {{ documento_legal.responsavel_nome }}</div>
+            <div class="col-md-6"><strong>CPF do Responsável:</strong> {{ documento_legal.responsavel_cpf }}</div>
+            <div class="col-md-6"><strong>Dt. Assinatura:</strong> {% if documento_legal.dt_assinatura %}{{ documento_legal.dt_assinatura|date:"d/m/Y H:i" }}{% endif %}</div>
+            <div class="col-md-6"><strong>Status:</strong> {{ documento_legal.get_status_display }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="workflow-form-sidebar">
+        <div class="workflow-form-panel-soft">
+          <h5>Ações</h5>
+          <p class="workflow-form-note">Confirme somente se deseja excluir permanentemente este documento e seus arquivos vinculados.</p>
+          <div class="workflow-crud-actions workflow-crud-actions--stack">
+            <a href="{{ documentos_legais_index }}" class="workflow-crud-action workflow-crud-action--back">
+              <i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Voltar
+            </a>
+            <button id="btn-documento-legal-excluir" type="submit" title="Excluir" class="workflow-crud-action workflow-crud-action--delete" aria-label="Confirmar exclusão do documento legal">
+              <i class="fas fa-trash me-2" aria-hidden="true"></i>Excluir
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </form>
 </div>

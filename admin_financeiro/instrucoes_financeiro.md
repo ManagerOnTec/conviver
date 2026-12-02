@@ -24,7 +24,7 @@ estabelecimento, breadcrumb, auditoria, mensagens amigáveis).
 Ordem do menu (por `verbose_name_plural`):
 1. Controles Bancários · 2. Competências Bancárias · 3. Movimentos Bancários ·
 **4. Conciliação Bancária** (tela própria, não é ModelAdmin — entra por
-`_telas_extras` em `managerontec/admin_site.py`, URL `/conciliacao-bancaria/`).
+`_telas_extras` em `pepcloud/admin_site.py`, URL `/conciliacao-bancaria/`).
 
 ## Regras obrigatórias (invariantes)
 

@@ -115,17 +115,17 @@
             >
               <i class="fas fa-paperclip"></i>
             </a>
-            <!-- BOTÃO E-MAIL: abre novo e-mail (mailto) com o assunto do
-                 orçamento — o usuário anexa o PDF manualmente -->
+            {% endif %}
+            <!-- O e-mail permanece disponível mesmo sem anexo próprio. -->
             <a
-              href="mailto:?subject={{ orcamentos.observacao|urlencode }}&body={{ 'Segue em anexo o orçamento. Atenciosamente,'|urlencode }}"
-              title="Abrir novo e-mail com o assunto do orçamento (anexe o PDF manualmente)"
+              href="{{ orcamentos.mailto_email }}"
+              title="Abrir novo e-mail com os dados do orçamento (anexe o PDF manualmente)"
               aria-label="Abrir e-mail do orçamento"
               class="btn btn-outline-primary btn-sm listing-action-btn"
             >
               <i class="fas fa-envelope"></i>
             </a>
-            {% endif %} {% if orcamentos.status == 'A' %}
+            {% if orcamentos.status == 'A' %}
             <!--CONCATENAR E ABRIR OS PDFS-->
             <a
               href="{% url 'combine_pdfs_specific' object_id=orcamentos.pk tipo='orcamentos' %}"

@@ -222,18 +222,18 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'managerontec.middlewares.RegistroAcessoMiddleware',
+    'pepcloud.middlewares.RegistroAcessoMiddleware',
     'administracao_sistema.middleware.ConfiguracaoSessaoMiddleware',
-    'managerontec.middlewares.LimitUserLoginsMiddleware',
+    'pepcloud.middlewares.LimitUserLoginsMiddleware',
     # O aviso amarelo de "sem estabelecimento na sessão" NÃO é mais mensagem
     # (duplicava na primeira tela e sumia nas demais): agora é um banner
     # renderizado em templates/admin/base_site.html → aviso_sem_estabelecimento.html.
 ]
 
 
-ROOT_URLCONF = 'managerontec.urls'
+ROOT_URLCONF = 'pepcloud.urls'
 
-WSGI_APPLICATION = 'managerontec.wsgi.application'
+WSGI_APPLICATION = 'pepcloud.wsgi.application'
 
 
 # ==========================================================
@@ -297,7 +297,7 @@ if not DEBUG:
     GS_QUERYSTRING_AUTH = True
     GS_DEFAULT_ACL = None
 
-    DEFAULT_FILE_STORAGE = 'managerontec.storage_backends.PrivateMediaStorage'
+    DEFAULT_FILE_STORAGE = 'pepcloud.storage_backends.PrivateMediaStorage'
 
     MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/media/'
 
@@ -331,9 +331,9 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 # Banner "sem estabelecimento na sessão" do admin
                 # (templates/admin/base_site.html).
-                'managerontec.middlewares.aviso_sem',
+                'pepcloud.middlewares.aviso_sem',
                 # Estabelecimento da sessão em TODAS as telas (menul/base)
-                'managerontec.middlewares.estabelecimento_sessao',
+                'pepcloud.middlewares.estabelecimento_sessao',
             ],
         },
     },

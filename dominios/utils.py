@@ -52,6 +52,28 @@ from django.core.exceptions import ValidationError
 from django.utils.html import strip_tags
 
 
+def montar_mailto_documento(assunto, conteudo, nome_documento):
+    """Monta um mailto com o texto do documento em formato legível."""
+    from html import unescape
+    from urllib.parse import quote
+
+    conteudo = re.sub(
+        r'</(?:p|div|li|h[1-6])\s*>|<br\s*/?>',
+        '\n',
+        conteudo or '',
+        flags=re.IGNORECASE,
+    )
+    texto = unescape(strip_tags(conteudo)).strip()
+    corpo = f'Prezados,\n\nSegue em anexo o {nome_documento}.'
+    if texto:
+        corpo += f'\n\n{texto}'
+    corpo += '\n\nAtenciosamente,'
+    return (
+        f'mailto:?subject={quote(assunto or "", safe="")}'
+        f'&body={quote(corpo, safe="")}'
+    )
+
+
 def validar_tamanho_ata(value):
     # Remove todas as tags HTML para contar caracteres
     texto_limpo = strip_tags(value)

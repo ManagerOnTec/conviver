@@ -3,7 +3,7 @@ import os
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 from io import BytesIO
-from managerontec import settings
+from pepcloud import settings
 from atendimentos.models import Atendimento
 from contas.models import Perfil
 from django.core.files.base import ContentFile

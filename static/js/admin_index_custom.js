@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CONVIVER / MANAGERONTEC - ADMIN INDEX INTERACTIVE DASHBOARD SCRIPT
+ * PEP CLOUD - ADMIN INDEX INTERACTIVE DASHBOARD SCRIPT
  * ============================================================================
  * Gerencia a barra localizadora instantânea de módulos e funções,
  * abertura/fechamento das listas suspensas (accordions) e contadores em tempo real.
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const iconRecentToggle = document.getElementById('iconRecentToggle');
 
     if (recentToggleHeader && recentGrid) {
-        const isCollapsed = localStorage.getItem('conviver_collapse_recent_block') === 'true';
+        const isCollapsed = localStorage.getItem('pepcloud_collapse_recent_block') === 'true';
         if (isCollapsed) {
             recentGrid.style.display = 'none';
             if (textRecentToggle) textRecentToggle.textContent = 'Expandir';
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
         recentToggleHeader.addEventListener('click', function () {
             const isHidden = recentGrid.style.display === 'none';
             recentGrid.style.display = isHidden ? 'grid' : 'none';
-            localStorage.setItem('conviver_collapse_recent_block', !isHidden);
+            localStorage.setItem('pepcloud_collapse_recent_block', !isHidden);
             if (textRecentToggle) textRecentToggle.textContent = isHidden ? 'Recolher' : 'Expandir';
             if (iconRecentToggle) iconRecentToggle.className = isHidden ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
         });

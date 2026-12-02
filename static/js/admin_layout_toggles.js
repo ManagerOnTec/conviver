@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CONVIVER / MANAGERONTEC - DJANGO ADMIN LAYOUT TOGGLES
+ * PEP CLOUD - DJANGO ADMIN LAYOUT TOGGLES
  * ============================================================================
  * Gerencia a visibilidade retrátil dos componentes do Django Admin:
  * 1. Menu lateral esquerdo de modelos (#nav-sidebar)
@@ -51,12 +51,12 @@
 
     // Chaves de armazenamento
     const STORAGE_KEYS = {
-        LEFT_SIDEBAR: 'conviver_hide_left_sidebar',
-        RIGHT_FILTER: 'conviver_hide_right_filter',
-        TOP_FILTER: 'conviver_hide_top_filter',
-        BREADCRUMBS: 'conviver_hide_breadcrumbs',
-        DASHBOARD: 'conviver_hide_dashboard',
-        FILTERS_PANEL: 'conviver_hide_filters_panel'
+        LEFT_SIDEBAR: 'pepcloud_hide_left_sidebar',
+        RIGHT_FILTER: 'pepcloud_hide_right_filter',
+        TOP_FILTER: 'pepcloud_hide_top_filter',
+        BREADCRUMBS: 'pepcloud_hide_breadcrumbs',
+        DASHBOARD: 'pepcloud_hide_dashboard',
+        FILTERS_PANEL: 'pepcloud_hide_filters_panel'
     };
 
     // Estado local
@@ -504,7 +504,7 @@
     }
 
     // Exporta API para uso global ou console
-    window.ConviverAdminToggles = {
+    window.PepCloudAdminToggles = {
         state,
         toggleLeftSidebar,
         toggleRightFilter,

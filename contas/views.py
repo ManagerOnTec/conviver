@@ -68,7 +68,7 @@ def home(request):
     context = {
         'mostrar_rodape': False,
         'mostrar_nav': True,
-        'titulo': 'ManagerONTEC',
+        'titulo': 'PEP Cloud',
         'title': 'home',
 
     }
@@ -86,7 +86,7 @@ def login(request):
     context = {
         'mostrar_rodape': False,
         'mostrar_nav': True,
-        'titulo': 'ManagerONTEC',
+        'titulo': 'PEP Cloud',
         'title': 'login',
         'next': next_url,
 

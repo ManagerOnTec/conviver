@@ -377,7 +377,7 @@ def assinar_pdf(contasena, certificado, pdf_buffer, posicao):
                     email = email_values[0]
                     break
 
-        contact = email if email else "contato@managerontecsolutions.com.br"
+        contact = email if email else "contato@pepcloud.com.br"
         data_assinatura = datetime.datetime.now().strftime("%d/%m/%Y às %H:%M:%S h")
         texto_assinatura = f"{nome_assinante} em {data_assinatura} Assinatura Digital - ICP-Brasil\n"
 

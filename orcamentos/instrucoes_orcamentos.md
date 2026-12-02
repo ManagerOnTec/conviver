@@ -3,7 +3,7 @@
 ## Fluxo de negócio
 - A listagem filtra e pagina orçamentos do estabelecimento selecionado.
 - Cadastro e edição mantêm observação, texto do orçamento, anexo e geração de PDF, com assinatura quando habilitada.
-- A listagem oferece edição, exclusão, visualização de anexo, e-mail e impressão do PDF ativo.
+- A listagem oferece edição, exclusão, visualização de anexo, e-mail com observação e texto do orçamento (mesmo sem anexo próprio) e impressão do PDF ativo.
 
 ## Regras obrigatórias (invariantes)
 - Preservar filtros, paginação, estado do orçamento e destinos das ações da listagem.

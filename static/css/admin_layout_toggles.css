@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CONVIVER / MANAGERONTEC - DJANGO ADMIN LAYOUT TOGGLES CSS
+   PEP CLOUD - DJANGO ADMIN LAYOUT TOGGLES CSS
    Controla a visibilidade retrátil de:
    - Menu lateral esquerdo de modelos (#nav-sidebar)
    - Menu direito de filtros (#changelist-filter)
@@ -430,7 +430,7 @@ html.hide-top-filter div.xfull {
 /* --------------------------------------------------------------------------
    3. FLOATING DOCK (MENU RÁPIDO FLUTUANTE)
    -------------------------------------------------------------------------- */
-.conviver-floating-dock {
+.pepcloud-floating-dock {
     position: fixed;
     bottom: 22px;
     right: 22px;

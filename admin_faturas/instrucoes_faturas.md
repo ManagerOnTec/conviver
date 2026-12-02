@@ -119,8 +119,8 @@ Ordem das sessões, de cima para baixo: **breadcrumb → botões Adicionar/Salva
   (`position: sticky`) — a tabela mantém o `<thead>` fixo.
 - **Ocultar/exibir** (breadcrumb, filtros, KPIs): `✕ Ocultar` dentro do
   painel, `Indicadores`/`Filtro Topo` na barra de exibição (Alt+K / Alt+T) e no
-  dock. Estado salvo em `localStorage` (`conviver_hide_dashboard`,
-  `conviver_hide_filters_panel`).
+  dock. Estado salvo em `localStorage` (`pepcloud_hide_dashboard`,
+  `pepcloud_hide_filters_panel`).
 - **Barra de ações e tabela nunca são ocultadas** (regra do item 10).
 - **Rolagem horizontal em DOIS lugares**: a do rodapé (nativa) e uma faixa no
   **topo** da tabela (`js-scroll-topo`, sincronizada) — as listas têm ~19

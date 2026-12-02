@@ -7,6 +7,7 @@ from django.contrib.auth.models import User
 from dominios.choices import status_choices
 from admin_cadastros.models import Estabelecimento
 from dominios.text_validators import validate_evolucao_like_text
+from dominios.utils import montar_mailto_documento
 # Create your models here.
 
 
@@ -43,3 +44,8 @@ class Orcamentos(models.Model):
 
     def __str__(self):
         return f"{self.pk}"
+
+    @property
+    def mailto_email(self):
+        return montar_mailto_documento(
+            self.observacao, self.orcamento, 'orçamento')

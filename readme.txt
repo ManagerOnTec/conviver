@@ -165,18 +165,18 @@ DEPLOY NO HEROKU
 heroku login
 
 # 5. Verifique se já há algum plano Postgres existente:
-heroku addons -a managerontec
+heroku addons -a pepcloud
 
 # 6. Liste os planos de serviços disponíveis para o PostgreSQL:
 heroku addons:plans heroku-postgresql
 
-# 7. Crie o app com nome específico (ex: managerontec):
-heroku create managerontec
-#    Será exibida a URL do app (ex: https://managerontec-xxxxxx.herokuapp.com)
+# 7. Crie o app com nome específico (ex: pepcloud):
+heroku create pepcloud
+#    Será exibida a URL do app (ex: https://pepcloud-xxxxxx.herokuapp.com)
 #    e o remote git configurado automaticamente
 
 # 8. Abra o arquivo settings.py e ajuste o ALLOWED_HOSTS:
-#    ALLOWED_HOSTS = ['managerontec-xxxxxx.herokuapp.com']
+#    ALLOWED_HOSTS = ['pepcloud-xxxxxx.herokuapp.com']
 
 # 9. Limpe arquivos de configuração local antigos:
 Remove-Item .\runtime.txt -Force -ErrorAction SilentlyContinue
@@ -188,22 +188,22 @@ Get-ChildItem -Path . -Filter "*ssl*" -Recurse | Remove-Item -Recurse -Force -Er
 "3.11" | Out-File -FilePath .\.python-version -Encoding ascii
 
 # 11. Desative a coleta automática de arquivos estáticos:
-heroku config:set DISABLE_COLLECTSTATIC=1 -a managerontec
+heroku config:set DISABLE_COLLECTSTATIC=1 -a pepcloud
 
 # gerar chaves secretas django e criptografia, deve gerar localmente e no heroku como var de amiente de prod. 
 # SECRETKEY
 python -c "import string as s;from secrets import SystemRandom as SR;print(''.join(SR().choices(s.ascii_letters + s.digits + s.punctuation, k=64)))"
 # Cole a chave que você copiou entre as aspas simples
-heroku config:set SECRET_KEY='SUA_SECRET_KEY_GERADA_AQUI' -a managerontec
+heroku config:set SECRET_KEY='SUA_SECRET_KEY_GERADA_AQUI' -a pepcloud
 # FERNETKEY
 bash
-heroku run python -a managerontec
+heroku run python -a pepcloud
 from cryptography.fernet import Fernet
 key = Fernet.generate_key()
 print(key.decode('utf-8')) # Imprime a chave como string para facilitar copiar
 exit()
 # Cole a chave que você copiou entre as aspas simples
-heroku config:set FERNET_KEY='SUA_CHAVE_GERADA_AQUI' -a managerontec
+heroku config:set FERNET_KEY='SUA_CHAVE_GERADA_AQUI' -a pepcloud
 
 
 # KEY DJANGO
@@ -225,7 +225,7 @@ print(key)
 #     NÃO execute pip freeze se seu ambiente está limpo, ou perderá dependências
 
 # 13. Crie ou ajuste o Procfile com o comando de inicialização do gunicorn:
-"web: gunicorn managerontec.wsgi" | Out-File -FilePath .\Procfile -Encoding ascii
+"web: gunicorn pepcloud.wsgi" | Out-File -FilePath .\Procfile -Encoding ascii
 
 # 14. Commit das mudanças de configuração:
 git add -f .python-version
@@ -233,17 +233,17 @@ git add app/settings.py Procfile
 git commit -m "Configura ALLOWED_HOSTS, Python 3.11 e disable collectstatic"
 
 # 15. Configure o buildpack Python corretamente:
-heroku buildpacks:clear -a managerontec
-heroku buildpacks:add heroku/python -a managerontec
+heroku buildpacks:clear -a pepcloud
+heroku buildpacks:add heroku/python -a pepcloud
 
 # 16. Faça o push do projeto para o Heroku:
 git push heroku main
 
 # 17. Crie o banco de dados Postgres com o plano desejado (exemplo: essential-0):
-heroku addons:create heroku-postgresql:essential-0 --as DATABASE -a managerontec
+heroku addons:create heroku-postgresql:essential-0 --as DATABASE -a pepcloud
 
 # 18. Verifique variáveis de ambiente do banco:
-heroku config:get DATABASE_URL -a managerontec
+heroku config:get DATABASE_URL -a pepcloud
 
 # 19. Instale a dependência de leitura de URL do banco:
 pip install dj-database-url
@@ -255,29 +255,29 @@ pip install dj-database-url
 #     }
 
 # 21. Rode as migrações do banco no ambiente Heroku:
-heroku run python manage.py migrate -a managerontec
+heroku run python manage.py migrate -a pepcloud
 
 # 22. (Opcional) Acesse a aplicação no navegador:
-heroku open -a managerontec
+heroku open -a pepcloud
 
 
 # 23. setar variaveis de ambiente
 LISTAR variaveis
-heroku config --app managerontec
+heroku config --app pepcloud
 # vai listar todas as variaveis e valores
 
-heroku config:set SESSION_COOKIE_AGE_SECONDS=3600 -a managerontec
+heroku config:set SESSION_COOKIE_AGE_SECONDS=3600 -a pepcloud
 # tempo de sessao
 
 # PARA SETAR VAR DO AMBIENTE
-heroku config:set NOME_VAR=VALOR -a managerontec
+heroku config:set NOME_VAR=VALOR -a pepcloud
 
 # Exemplo:
 ALLOWED_HOSTS:              
 DATABASE_URL:               
 DEBUG:                      False
 DISABLE_COLLECTSTATIC:      0
-DJANGO_SETTINGS_MODULE:     managerontec.settings
+DJANGO_SETTINGS_MODULE:     pepcloud.settings
 SECRET_KEY:                 
 FERNET_KEY:                 
 GUNICORN_CMD_ARGS:          --timeout 300
@@ -302,7 +302,7 @@ SESSION_COOKIE_AGE_SECONDS = 3600
 3.11
 -------------------------------
 Procfile 
-web: gunicorn managerontec.wsgi:application --workers 3 --timeout 120
+web: gunicorn pepcloud.wsgi:application --workers 3 --timeout 120
 release: python manage.py migrate
 -------------------------------
 

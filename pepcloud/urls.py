@@ -6,7 +6,7 @@ from admin_relatorios.views import TextoPadraoFiltradoPorTipoView
 from admin_financeiro.conciliacao_view import (
     conciliacao_index, conciliacao_detalhe,
 )
-from managerontec.admin_site import get_admin_urls
+from pepcloud.admin_site import get_admin_urls
 
 # Define o destino do link "Ver o site" no Django Admin.
 admin.site.site_url = reverse_lazy('select_estabelecimento')
@@ -32,7 +32,7 @@ urlpatterns = [
     path('relatorios/', include('gerador_relatorios.urls')),
 
     # Login/logout do admin redirecionam para a tela única do sistema.
-    # Ver managerontec/admin_site.py.
+    # Ver pepcloud/admin_site.py.
     path('admin/', (get_admin_urls(), 'admin', 'admin')),
     path('admin_estoques/', include('admin_estoques.urls')),
 

@@ -160,7 +160,7 @@ data,descricao,tipo,valor,numero_documento,referencia_banco
 ## Estrutura de Diretórios
 
 ```
-managerontec/
+pepcloud/
 ├── admin_conciliacao/           # Novo módulo
 │   ├── migrations/
 │   │   └── 0001_initial.py

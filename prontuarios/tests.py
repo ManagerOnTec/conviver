@@ -455,7 +455,7 @@ class EvolucaoValidationAndPdfTests(TestCase):
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         subject = issuer = x509.Name([
             x509.NameAttribute(NameOID.COUNTRY_NAME, 'BR'),
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, 'ManageronTec'),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, 'PEP Cloud'),
             x509.NameAttribute(NameOID.COMMON_NAME, 'Dr. Teste'),
         ])
         cert = (
@@ -489,7 +489,7 @@ class EvolucaoValidationAndPdfTests(TestCase):
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
         subject = issuer = x509.Name([
             x509.NameAttribute(NameOID.COUNTRY_NAME, 'BR'),
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, 'ManageronTec'),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, 'PEP Cloud'),
             x509.NameAttribute(NameOID.COMMON_NAME, common_name),
         ])
         cert = (

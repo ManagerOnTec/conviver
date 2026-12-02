@@ -1,6 +1,6 @@
 #!/bin/sh
 # ─────────────────────────────────────────────────────────────────────────────
-# Entrypoint do container Django — Conviver (Cloud Run / Docker Compose)
+# Entrypoint do container Django — PEP Cloud (Cloud Run / Docker Compose)
 #
 # Executado ao iniciar o container. Responsável por:
 #   1. Aguardar o banco ficar disponível (retry com limite — falha real
@@ -44,7 +44,7 @@ if [ "${CREATE_SUPERUSER:-1}" = "1" ]; then
 from django.contrib.auth import get_user_model
 import os
 User = get_user_model()
-email = os.environ.get('DJANGO_SUPERUSER_EMAIL', 'admin@managerontecsolutions.com.br')
+email = os.environ.get('DJANGO_SUPERUSER_EMAIL', 'admin@pepcloud.com.br')
 password = os.environ.get('DJANGO_SUPERUSER_PASSWORD', 'admin')
 if not User.objects.filter(email=email).exists():
     User.objects.create_superuser(email=email, password=password)
@@ -55,7 +55,7 @@ else:
 fi
 
 echo "==> Iniciando Gunicorn na porta ${PORT:-8080}..."
-exec gunicorn managerontec.wsgi:application \
+exec gunicorn pepcloud.wsgi:application \
     --bind "0.0.0.0:${PORT:-8080}" \
     --workers "${GUNICORN_WORKERS:-2}" \
     --threads "${GUNICORN_THREADS:-4}" \

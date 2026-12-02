@@ -12,7 +12,7 @@ from admin_relatorios.rel_footer import genFooterRel
 from admin_relatorios.rel_usuario import genDadosUsuarioRel
 from admin_relatorios.rel_dados_obj import genDadosObjRel
 
-from managerontec import settings
+from pepcloud import settings
 from atendimentos.models import Atendimento
 from contas.models import Perfil
 

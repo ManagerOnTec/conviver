@@ -9,7 +9,7 @@ Aplicação global
 `instalar_breadcrumbs()` embrulha os métodos de contexto de TODOS os
 ModelAdmin registrados — inclusive os que não usam mixin nenhum. Nenhum admin
 precisa ser alterado: basta importar este módulo no startup (ver
-`managerontec/admin_site.py`).
+`pepcloud/admin_site.py`).
 """
 from django.contrib import admin
 from django.template.defaultfilters import capfirst
@@ -41,7 +41,7 @@ def telas_do_app(admin_site, request, app_label):
         return []
 
     # As páginas PRÓPRIAS (ex.: Conciliação Bancária) já vêm no `models` do
-    # app: o `admin.site.get_app_list` é envolvido em `managerontec/
+    # app: o `admin.site.get_app_list` é envolvido em `pepcloud/
     # admin_site.py` para acrescentá-las. Somar aqui de novo DUPLICAVA o item
     # no menu.
     telas = [

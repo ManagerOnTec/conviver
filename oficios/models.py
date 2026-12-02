@@ -74,13 +74,18 @@ class Oficios(models.Model):
     @property
     def mailto_renovacao(self):
         """URL mailto pronta: destinatários (se houver) + assunto + corpo."""
-        from urllib.parse import quote
-        base = 'mailto:'
-        if self.mailto_destinatarios:
-            base += self.mailto_destinatarios + '?'
-        else:
-            base += '?'
-        return (
-            f'{base}subject={quote(self.observacao)}'
-            f'&body={quote("Segue em anexo o ofício. Atenciosamente,")}'
-        )
+        if self.acordo_faturamento_id:
+            from urllib.parse import quote
+            base = 'mailto:'
+            if self.mailto_destinatarios:
+                base += self.mailto_destinatarios + '?'
+            else:
+                base += '?'
+            return (
+                f'{base}subject={quote(self.observacao)}'
+                f'&body={quote("Segue em anexo o ofício. Atenciosamente,")}'
+            )
+
+        from dominios.utils import montar_mailto_documento
+        return montar_mailto_documento(
+            self.observacao, self.oficio, 'ofício')

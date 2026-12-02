@@ -24,7 +24,7 @@ demais (ver “Padrão obrigatório dos admins” abaixo).
    breadcrumb à mão em template. Telas próprias (não-ModelAdmin) usam
    `breadcrumbs_context(...)` + o include `admin/includes/breadcrumbs.html`.
 3. **Menu**: ordem por `Meta.verbose_name_plural` = `"N. Nome"` (1, 2, 3…).
-   Telas próprias entram por `_telas_extras` em `managerontec/admin_site.py`.
+   Telas próprias entram por `_telas_extras` em `pepcloud/admin_site.py`.
 4. **Auditoria**: `us_registro`/`dt_registro` na criação e
    `us_atualizacao`/`dt_atualizacao` na alteração (no `save_model`).
 5. **Estabelecimento**: nunca editável pelo usuário; vem da sessão/perfil.

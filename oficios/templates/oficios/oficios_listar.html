@@ -111,11 +111,9 @@
             >
               <i class="fas fa-paperclip"></i>
             </a>
-            <!-- BOTÃO E-MAIL: abre novo e-mail (mailto) com destinatários
-                 da empresa do pagador do ACORDO relacionado (rastreado via
-                 oficios.acordo_faturamento.pagador_pj.email) — o usuário
-                 anexa o PDF manualmente. Sem acordo/e-mail, cai para o
-                 mailto simples com o assunto da observação. -->
+            {% endif %}
+            <!-- O e-mail continua disponível mesmo sem anexo próprio: o PDF
+                 pode ter sido gerado em Relatorio. -->
             <a
               href="{{ oficios.mailto_renovacao }}"
               title="Abrir novo e-mail{% if oficios.mailto_destinatarios %} com os destinatários do acordo{% endif %} (anexe o PDF manualmente)"
@@ -124,7 +122,7 @@
             >
               <i class="fas fa-envelope"></i>
             </a>
-            {% endif %} {% if oficios.status == 'A' %}
+            {% if oficios.status == 'A' %}
             <!--CONCATENAR E ABRIR OS PDFS-->
             <a
               href="{% url 'combine_pdfs_specific' object_id=oficios.pk tipo='oficios' %}"

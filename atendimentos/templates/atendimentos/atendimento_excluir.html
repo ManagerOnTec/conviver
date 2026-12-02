@@ -12,34 +12,14 @@
 <form method="post" action="{% url 'atendimento_excluir' object.pk %}">
     {% csrf_token %}
 
-
-    <div class="row">
-
-
-
-
-
-        <div class="d-flex justify-content-end mt-4">
-
-
-
-            <a title="Cancelar" href="{% url 'atendimento_listar' %}" class="btn btn-outline-dark mx-2 ml-2 btn-fechar">
-                <i class="fas fa-times-circle" style="transition: color 0.3s;">Cancelar</i>
-            </a>
-
-
-            <div class="spinner-border text-danger justify-content-end" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-
-
-            <button id="btn-atendimento-excluir" type="submit" title="Excluir"
-                class="btn btn-outline-dark mx-2 ml-2 btn-excluir">
-                <i class="fas fa-trash" style="transition: color 0.3s;">Excluir</i>
-            </button>
-
-        </div>
-
+    <div class="workflow-crud-actions mt-4">
+        <a title="Voltar" href="{% url 'atendimento_listar' %}" class="workflow-crud-action workflow-crud-action--back">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>Voltar
+        </a>
+        <button id="btn-atendimento-excluir" type="submit" title="Excluir" class="workflow-crud-action workflow-crud-action--delete">
+            <i class="fas fa-trash" aria-hidden="true"></i>Excluir
+        </button>
+    </div>
 </form>
 
 

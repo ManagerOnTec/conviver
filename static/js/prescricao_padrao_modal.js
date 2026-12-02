@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CONVIVER - PRESCRIÇÃO PADRÃO (MODAL DE INSERÇÃO)
+ * PEP CLOUD - PRESCRIÇÃO PADRÃO (MODAL DE INSERÇÃO)
  * ============================================================================
  * Abre o modal de modelos de prescrição (PrescricaoPadrao) liberados para o
  * profissional (via ParametrosPrescricao) e ACRESCENTA os itens do modelo ao

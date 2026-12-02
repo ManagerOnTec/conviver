@@ -208,10 +208,12 @@
 
       <div class="workflow-form-sidebar workflow-form-stack">
         <div class="workflow-form-panel-soft">
-          <button type="submit" class="workflow-form-submit" id="salvar-termo" {% if not documentos_legais_configurados %}disabled{% endif %}>
-            <i class="fas fa-save"></i>
-            <span>Salvar</span>
-          </button>
+          <div class="workflow-crud-actions workflow-crud-actions--stack">
+            <button type="submit" class="workflow-form-submit" id="salvar-termo" {% if not documentos_legais_configurados %}disabled{% endif %}>
+              <i class="fas fa-save" aria-hidden="true"></i>
+              <span>Salvar</span>
+            </button>
+          </div>
           <div class="workflow-form-status mt-3">
             <div class="spinner-border text-success" role="status">
               <span class="visually-hidden">Loading...</span>

@@ -1,12 +1,12 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Dockerfile — Conviver
+# Dockerfile — PEP Cloud
 #
 # Build multi-stage otimizado para Cloud Run / DockerHub:
 #   Stage 1 (builder): compila dependências Python
 #   Stage 2 (runtime): imagem mínima de produção
 #
 # Uso local (Docker Compose usa target=builder):
-#   docker build -t conviver .
+#   docker build -t pepcloud .
 #
 # Uso produção (Cloud Run):
 #   docker build --target runtime -t IMAGE_URL .
@@ -49,7 +49,7 @@ FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     # Settings de produção por padrão
-    DJANGO_SETTINGS_MODULE=managerontec.settings \
+    DJANGO_SETTINGS_MODULE=pepcloud.settings \
     # Porta padrão do Cloud Run
     PORT=8080
 

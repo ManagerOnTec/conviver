@@ -283,7 +283,7 @@ def gerar_pdf(relatorio, response):
         response, pagesize=orientacao,
         leftMargin=15 * mm, rightMargin=15 * mm,
         topMargin=25 * mm, bottomMargin=22 * mm,
-        title=relatorio.titulo or relatorio.nome, author='ManagerOntec')
+        title=relatorio.titulo or relatorio.nome, author='PEP Cloud')
 
     estilos = getSampleStyleSheet()
     estilo_titulo = ParagraphStyle(

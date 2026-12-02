@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * CONVIVER / MANAGERONTEC - ASSISTENTE CLÍNICO DE TEXTOS E DIAGNÓSTICOS (JS)
+ * PEP CLOUD - ASSISTENTE CLÍNICO DE TEXTOS E DIAGNÓSTICOS (JS)
  * ============================================================================
  * Abre leque de opções por Tipo de Evolução e Textos Padronizados cadastrados,
  * além de inserção de diagnósticos (CID) com feedback e usabilidade aprimorada.

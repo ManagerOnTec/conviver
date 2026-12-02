@@ -11,7 +11,7 @@ from decimal import Decimal
 from django.db.models import Sum
 
 # Setup Django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'managerontec.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pepcloud.settings')
 django.setup()
 
 from django.contrib.auth import get_user_model

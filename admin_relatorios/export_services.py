@@ -247,7 +247,7 @@ def gerar_zip_dossie_pacientes(relatorios_queryset, user=None):
             # 3. Gera manifesto / índice textual
             manifesto_linhas = [
                 "=" * 80,
-                "CONVIVER - DOSSIÊ INTEGRAL DE PRONTUÁRIO MÉDICO E DOCUMENTOS LEGAIS",
+                "PEP CLOUD - DOSSIÊ INTEGRAL DE PRONTUÁRIO MÉDICO E DOCUMENTOS LEGAIS",
                 "=" * 80,
                 f"PACIENTE: {paciente.nome}",
                 f"CPF: {getattr(paciente, 'cpf', '-') or '-'}",
@@ -404,7 +404,7 @@ def exportar_relatorios_xlsx(relatorios_queryset, user=None):
     # Linha 1: Título institucional
     ws.merge_cells('A1:J1')
     cell_title = ws['A1']
-    cell_title.value = "CONVIVER - RELATÓRIO ANALÍTICO DE DOCUMENTOS E PRONTUÁRIOS"
+    cell_title.value = "PEP CLOUD - RELATÓRIO ANALÍTICO DE DOCUMENTOS E PRONTUÁRIOS"
     cell_title.font = font_title
     cell_title.alignment = Alignment(vertical="center", horizontal="left")
     ws.row_dimensions[1].height = 28

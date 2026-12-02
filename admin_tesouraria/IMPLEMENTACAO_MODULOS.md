@@ -187,7 +187,7 @@ anexo_nota_fiscal = models.FileField(
 
 ### URLs Principais Adicionadas
 
-No arquivo `managerontec/urls.py`:
+No arquivo `pepcloud/urls.py`:
 ```python
 path('admin_tesouraria/', include('admin_tesouraria.urls')),
 ```
@@ -249,7 +249,7 @@ python manage.py runserver
 ## 8. ESTRUTURA DE DIRETÓRIOS
 
 ```
-managerontec/
+pepcloud/
 ├── admin_tesouraria/
 │   ├── migrations/
 │   │   └── 0001_initial.py
@@ -279,7 +279,7 @@ managerontec/
 │   │   └── ...
 │   └── ...
 │
-└── managerontec/
+└── pepcloud/
     └── urls.py (MODIFICADO - adicionada URL de tesouraria)
 ```
 

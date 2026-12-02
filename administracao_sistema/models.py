@@ -13,7 +13,7 @@ class EmailConfiguration(models.Model):
     email_port = models.PositiveIntegerField(default=587)
     email_use_tls = models.BooleanField(default=True)
     email_host_user = models.EmailField(
-        default='nao-responda@managerontecsolutions.com.br')
+        default='nao-responda@pepcloud.com.br')
     email_host_password = EncryptedCharField(
         max_length=255, help_text='Senha do e-mail remetente, sempre que editar esta tabela, precisara repassar novamente a senha do e-mail')
 
